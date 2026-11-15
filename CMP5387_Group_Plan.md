@@ -26,7 +26,7 @@ Every name and student ID must appear in the D2 document and the D3 video. Witho
 | 3 | Catalogue maintenance | Haarisah | | |
 | 4 | Personal collections | Lee | | |
 | 5 | Reviews and ratings | Zeeshan | | |
-| 6 | Friends, following and activity feed | Husray | | |
+| 6 | Friends, following and activity feed | Hussain | 25184802 | |
 | 7 | Forums and integration | Victor | | |
 
 Each task is a vertical slice: its owner designs and builds the slice's tables, endpoints and tests. This lets every member show their own contribution to the database, the web service and testing, which the D3 introduction requires. All seven tasks are committed scope, and each contains Must work (section 4).
@@ -42,7 +42,7 @@ A D2 lead writes that part of the document and presents it at the meeting. A D3 
 | Haarisah | Database design and physical ERD | Design vs implementation | Design change log; notes the tutor's feedback at the D2 meeting | CP1 (database) |
 | Lee | Gantt chart; assembling the document; references; cover sheet; upload | Uploading the video link and zip | Collecting student IDs; checking the Moodle template | CP0, CP1 (document), CP2, CP6, CP7 |
 | Zeeshan | Endpoint inventory (compiling everyone's rows) | Demo script | Shared pytest setup (E1) | CP1 (inventory), CP3 |
-| Husray | Evaluation ideas; traceability matrix | Evaluation | Full test run at the feature freeze | CP4 |
+| Hussain | Evaluation ideas; traceability matrix | Evaluation | Full test run at the feature freeze | CP4 |
 | Victor | AI usage section | README, zip and AI_USAGE; resources and AI reflection | Repo, app structure, shared schema, seed data, Bruno collection | None (fixes setup problems found at CP3 and CP5) |
 
 ---
@@ -174,7 +174,7 @@ Priorities are set inside each slice, not between slices, so every member has Mu
 | Must | Block deleting a game that players have data about (409) | FR7, FR8 | Haarisah | The problem statement's "changes that would otherwise leave the system in an inconsistent state" |
 | Must | Personal collections: add, change status, remove, list by status, one record per game | FR3, FR4 | Lee | The Collector story |
 | Must | Write, revise and list reviews; ratings 1 to 10; one per player per game; average rating | FR5, FR6 | Zeeshan | The Reviewer and Player stories |
-| Must | Friend requests: send, accept, decline; list friends | FR10 | Husray | The project is defined by user-based social features, and this is the core of the friend system |
+| Must | Friend requests: send, accept, decline; list friends | FR10 | Hussain | The project is defined by user-based social features, and this is the core of the friend system |
 | Must | Forum threads and posts: create and read | FR11 | Victor | The topic's core social interaction feature |
 | Must | Invalid ratings, unknown games and changes to other players' data rejected, with data left unchanged | FR8 | Everyone | Explicit in the problem statement |
 | Must | Hashed passwords, database constraints, transactions and consistent errors | NFR1 to NFR4 | Everyone | Without them, the "reject and leave unchanged" story isn't actually true |
@@ -183,8 +183,8 @@ Priorities are set inside each slice, not between slices, so every member has Mu
 | Should | Profile with a bio, viewable by anyone and editable by its owner | FR9 | Ayaan | Part of the topic's customisable profiles; no problem statement story depends on it |
 | Should | Change history of catalogue corrections | FR7 | Haarisah | Proves that corrections kept player data, but corrections work without it |
 | Should | Deleting your own review | FR5 | Zeeshan | Revising a review already lets players change their opinion |
-| Should | Removing a friend; following and unfollowing players | FR10 | Husray | Completes the friend system; requests alone already make it social |
-| Should | Activity feed of friends' and followed players' collections and reviews | FR10 | Husray | The topic's "see their gaming activities"; the hardest query, so it carries the most risk |
+| Should | Removing a friend; following and unfollowing players | FR10 | Hussain | Completes the friend system; requests alone already make it social |
+| Should | Activity feed of friends' and followed players' collections and reviews | FR10 | Hussain | The topic's "see their gaming activities"; the hardest query, so it carries the most risk |
 | Should | Editing and deleting posts (authors edit; authors or maintainers delete) | FR11 | Victor | Forums work without editing; moderation matters but comes second |
 | Should | Guides, screenshot links and video links | FR12 | Lakhan | The topic's user-generated content; not in the problem statement |
 | Should | Indexes on filtered columns | NFR5 | Lakhan and Haarisah | The seed data is small enough without them, but they show database understanding |
@@ -543,7 +543,7 @@ In each brief, items marked (Should) or (Could) are lower priority; everything e
 **Done when:** two players' reviews of one game show separately, and the average updates after a create, an edit and a delete.
 
 ### Task 6: Friends, following and activity feed
-**Owner:** Husray
+**Owner:** Hussain
 
 > **The problem:** the topic is a social platform: players want to connect with each other and see what their friends are playing and reviewing.
 >
@@ -678,7 +678,7 @@ In the video, explain why each enhancement was chosen and what it costs. An enha
 | Haarisah | ERD draft; own rows | Physical ERD; database table (CP1) | Meeting (tutor's notes); platform and history models | Add and correct games; history | Platform links; delete rules; sad paths | Integration; tests; compare models with ERD | Design vs implementation script; record | | |
 | Lee | CP0; Gantt draft; own rows | Assemble D2; references; sign-off (CP1) | Meeting; upload (CP2); collections model | Collection PUT | List, filter, delete; sad paths | Integration; tests | Record | Video link check (CP6) | Submit (CP7) |
 | Zeeshan | Inventory template; own rows | Compile inventory (CP1) | Meeting; reviews model | Write and edit reviews; test fixtures; CP3 check | Rating, delete; sad paths | Integration; demo script; compare routes with inventory | Demo rehearsal; record | | |
-| Husray | Evaluation plan; own rows | Traceability matrix | Meeting; friendships and follows models | Requests, accept, follow | Feed query | Full test run (CP4) | Evaluation script; record | | |
+| Hussain | Evaluation plan; own rows | Traceability matrix | Meeting; friendships and follows models | Requests, accept, follow | Feed query | Full test run (CP4) | Evaluation script; record | | |
 | Victor | Empty repo (CP0); AI usage section; own rows | Final AI section | Meeting; app skeleton; merge models; seed data; Bruno setup (by Fri 20 Nov) | Threads and posts | Post rules; sad paths | Merge slices; requirements.txt; tidy Bruno | README; zip; record | AI_USAGE; final zip | |
 
 Bruno requests and pytest tests are written in the same week as the endpoint they test.
@@ -687,7 +687,7 @@ Bruno requests and pytest tests are written in the same week as the endpoint the
 - All models are merged and seeded by Fri 20 Nov (Victor). After that, nobody waits for anyone else's tables, because every slice can read the seed data.
 - Every write endpoint needs Ayaan's shared checks, also due Fri 20 Nov.
 - Lakhan's game details reuse Zeeshan's rating function and read Haarisah's platform links; until those are merged, he reads the seed data directly.
-- Husray's feed reads Lee's and Zeeshan's tables, so it can be written against the seed data from week 10.
+- Hussain's feed reads Lee's and Zeeshan's tables, so it can be written against the seed data from week 10.
 - Zeeshan's test fixtures (week 10) come before the other slices write their pytest tests.
 - The demo, recordings and clean-machine test need every slice merged by CP4.
 
@@ -715,7 +715,7 @@ Bruno requests and pytest tests are written in the same week as the endpoint the
 | CP1 | Fri 13 Nov | D2 document follows the template; every endpoint row has happy and sad paths; every table has keys and constraints; physical ERD done; references compiled; under 4000 words; consistency check done (section 12); mock meeting held; all 7 signed off | Zeeshan (inventory), Haarisah (database), Lee (document) |
 | CP2 | Tue 17 Nov | All 7 attend; each person explains their own slice; tutor feedback noted in the change log; document uploaded before 15:00 | Lee |
 | CP3 | Fri 27 Nov | On a fresh clone: create and seed the database, start the server, and pass the Bruno register, login and browse requests | Zeeshan |
-| CP4 | Fri 11 Dec | Feature freeze: every Must built; every Should built or dropped and recorded in the change log; the full Bruno collection and pytest suite pass; every sad path leaves data unchanged | Husray |
+| CP4 | Fri 11 Dec | Feature freeze: every Must built; every Should built or dropped and recorded in the change log; the full Bruno collection and pytest suite pass; every sad path leaves data unchanged | Hussain |
 | CP5 | Fri 18 Dec | Clean-machine test using only the README, on a lab PC or another computer that has never run the project; every member's code segment recorded | Lakhan runs it; Victor fixes problems |
 | CP6 | Thu 31 Dec | Video 20 minutes or less; all names and IDs on one slide; every member states their DB, web service and testing contribution; the link opens and downloads from a non-team account | Lakhan and Lee |
 | CP7 | January, by 15:00 | Video link and zip submitted, ideally 1 to 2 days early; the video file isn't edited after submission | Lee |
@@ -808,7 +808,7 @@ Haarisah owns this log. Everyone adds a row whenever their implementation differ
 | Live demo (section 14) | 30% | 6:30 | Zeeshan; each owner narrates their own step |
 | Code explanation: each person traces one request through their slice (client → route → validation → database → response), ideally the same request they showed in the demo, using terms such as ORM, idempotent and foreign key; plus how the Bruno collection is organised | 10% | 4:30 | Everyone |
 | Design vs implementation, from the change log: what changed, why, the consequence and the lesson | 10% | 2:00 | Haarisah |
-| Evaluation: how we tested, the results table against the FRs and NFRs (by priority), failed tests, dropped items, limitations and improvements | 10% | 2:00 | Husray |
+| Evaluation: how we tested, the results table against the FRs and NFRs (by priority), failed tests, dropped items, limitations and improvements | 10% | 2:00 | Hussain |
 | Resources and AI reflection | Required content | 0:30 | Victor |
 
 Total: 18:15, which leaves a margin under the 20-minute limit.
