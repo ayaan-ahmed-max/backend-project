@@ -20,7 +20,7 @@ Every name and student ID must appear in the D2 document and the D3 video. Witho
 | 2 | Catalogue browse | Lakhan | 25138316 | |
 | 3 | Catalogue maintenance | Haarisah | 25132920 | |
 | 4 | Personal collections | Lee | | |
-| 5 | Reviews and ratings | Zeeshan | | |
+| 5 | Reviews and ratings | Zeeshan | 25129761 | |
 | 6 | Friends, following and activity | Hussain | 25184802 | |
 | 7 | Forums, user content and integration | Victor | 25176535 | |
 
