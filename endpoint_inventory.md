@@ -4,7 +4,7 @@
 
 The client and the API communicate over HTTP. Request and response bodies are JSON. After logging in, the client sends its token in the `Authorization: Bearer <token>` header of every request that needs a login. URIs are REST-style resources: each URL names a thing (for example `/games/3/reviews`), and the HTTP method says what to do with it.
 
-Every list uses the same shape: `{"items": [...], "page": 1, "size": 20, "total": 57}` (default page size 20, maximum 100). Every error uses the same body: `{"error": {"code": 422, "message": "rating must be a whole number between 1 and 10", "field": "rating"}}`. Checks run in a fixed order, so every endpoint behaves the same way: 401, then 400, then 422, then 404, then 403, then 409. Success codes are 200 for a read or update, 201 for a create and 204 for a delete.
+Every list uses the same shape: `{"items": [...], "page": 1, "size": 20, "total": 57}` (default page size 20, maximum 100). Every error uses the same body: `{"error": {"code": 422, "message": "rating must be a whole number between 1 and 10", "field": "rating"}}`. Checks run in a fixed order, so every endpoint behaves the same way: 401 (not logged in), then 403 (a player on a maintainer-only route), then 400 (unreadable request or missing field), then 422 (invalid value), then 404 (unknown id), then 403 (not the owner), then 409 (clash with existing data). Only then is the change written.
 
 ## API design rationale
 
