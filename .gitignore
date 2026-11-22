@@ -1,2 +1,6 @@
 # Microsoft Office lock files
 ~$*
+
+# Python virtual environment
+.venv/
+__pycache__/
