@@ -7,3 +7,9 @@ __pycache__/
 
 # Local test scripts
 try_*.py
+
+# Python and local files
+*.pyc
+*.db
+*.tmp
+.env
