@@ -5,8 +5,8 @@ from werkzeug.exceptions import HTTPException  # the parent class of all of Flas
 def error_response(code, message, field=None):  # the ONLY place the error body is built, so it can't drift
     """Build our shared error body and return it with the status code."""
 
-    body = {            
-        "error":{           
+    body = {
+        "error": {
             "code": code,
             "message": message,
             "field": field,
@@ -14,6 +14,7 @@ def error_response(code, message, field=None):  # the ONLY place the error body 
     }
 
     return jsonify(body), code
+
 
 class ApiError(Exception):  # ApiError is a kind of Exception, so routes can `raise` it
     """An error to send back to the client in our shared error format."""
@@ -29,6 +30,8 @@ def handle_api_error(err):  # Flask calls this when an ApiError is raised
     return error_response(err.code, err.message, err.field)  # hand the three values to the one builder
 
 
+# 405 stays as 405: it's a different problem with no equivalent in our six contract codes.
+# 415 becomes 400 because, from the client's side, it's the same problem as broken JSON.
 HTTP_MESSAGES = {  # our own wording for Flask's built-in errors, looked up by status code
     400: "request body must be valid JSON",  # Flask raises 400 when the JSON can't be read
     404: "resource not found",  # no route matches the URL
@@ -45,15 +48,11 @@ def handle_http_error(err):  # Flask calls this for any of its built-in errors
 
 def handle_unexpected_error(err):  # Flask calls this for any other error, i.e. a crash in our code
     current_app.logger.exception(err)  # prints the full error and where it happened to OUR terminal
-    return error_response(code = 500, message = "internal server error")
+    return error_response(code=500, message="internal server error")
 
 
 def register_error_handlers(app):  # Victor's create_app() calls this once, when the app starts
     app.register_error_handler(ApiError, handle_api_error)  # our own errors -> handle_api_error
-
     app.register_error_handler(HTTPException, handle_http_error)
-
-
     app.register_error_handler(Exception, handle_unexpected_error)
-
     # Order doesn't matter: Flask always picks the most specific match, so ApiError still beats Exception
