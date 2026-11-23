@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "CMP5387 Games API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

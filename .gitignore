@@ -13,3 +13,6 @@ try_*.py
 *.db
 *.tmp
 .env
+
+# Flask instance folder (holds the SQLite database)
+instance/
