@@ -1,5 +1,60 @@
 # backend-project
 
+Online Videogames Database with Social Features: a REST API built with Python, Flask, SQLAlchemy and SQLite (CMP5387 group project).
+
+## Setup
+
+Needs Python 3.13 or newer. Run these from the project folder.
+
+1. Create and activate a virtual environment:
+   ```
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   ```
+2. Install the exact package versions:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Copy `.env.example` to `.env`, then set `SECRET_KEY` to your own value:
+   ```
+   cp .env.example .env             # Windows: copy .env.example .env
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+4. Build the database and load the seed data (this deletes any existing database):
+   ```
+   python seed.py
+   ```
+5. Start the API on http://127.0.0.1:5000:
+   ```
+   python run.py
+   ```
+
+## Testing with Bruno
+
+Open the `bruno/` folder in Bruno as a collection and select the `local` environment. `baseUrl` is the API address. `token` holds the login token, and every request sends it as a bearer token.
+
+## Project structure
+
+```
+app/
+  __init__.py     create_app(): config, database, error handlers, registers every slice
+  extensions.py   the shared db object; switches on SQLite foreign keys
+  errors.py       ApiError, shared error format and handlers (Ayaan)
+  auth.py         tokens, login_required, maintainer_required, check_owner (Ayaan)
+  users/          Ayaan       catalogue/   Lakhan      maintenance/  Haarisah
+  collection/     Lee         reviews/     Zeeshan     social/       Husray
+  forums/         Victor
+                  each slice folder has models.py and routes.py (blueprint bp)
+bruno/            one folder per slice, plus environments/local.bru
+design_docs/      D2 design documents and the full group plan
+seed.py           rebuilds the tables and loads the seed data
+run.py            starts the API
+```
+
+All errors use the shared format `{"error": {"code": 422, "message": "...", "field": "..."}}`. Raise `ApiError(code, message, field)` from `app.errors` in a route.
+
+---
+
 # CMP5387 Group Plan: Online Videogames Database with Social Features
 
 **Assumptions (check on Moodle):**
