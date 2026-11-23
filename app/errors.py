@@ -56,3 +56,12 @@ def register_error_handlers(app):  # Victor's create_app() calls this once, when
     app.register_error_handler(HTTPException, handle_http_error)
     app.register_error_handler(Exception, handle_unexpected_error)
     # Order doesn't matter: Flask always picks the most specific match, so ApiError still beats Exception
+
+def reject_unknown_fields(data, allowed): # data = the request body, allowed = the field names this endpoint accepts
+    """raise 400 if the body isnt a JSON object or contains a field the endpoint doesnt accept"""
+    if not isinstance(data, dict): # is the body NOT a dictionary e.g someone sent 1 or "hello"
+        raise ApiError(400, "request body must be a JSON object") # then stop here with a 400
+
+    for key in data: # go through every field name in the body, one at a time
+        if key not in allowed: # this checks if the field name is missing from the allowed list
+            raise ApiError(400, f"unknown field: {key}", key) # then stop with a 400 naming that field
