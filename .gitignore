@@ -16,3 +16,4 @@ try_*.py
 
 # Flask instance folder (holds the SQLite database)
 instance/
+.DS_Store
