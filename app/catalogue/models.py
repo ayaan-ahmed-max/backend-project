@@ -34,6 +34,9 @@ class Genre(db.Model):
         db.CheckConstraint("length(name) <= 100", name="genre_name_length_check_max"),
     )
 
+    def to_dict(self) -> dict:
+        return {"id": self.id, "name": self.name}
+
 class GameGenre(db.Model):
     __tablename__ = "game_genres"
 
