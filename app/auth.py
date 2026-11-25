@@ -1,9 +1,22 @@
+from datetime import datetime, timedelta, timezone  # for the token's expiry time
 from functools import wraps # keep each route's own name when we wrap it
 from types import SimpleNamespace # a quick stand-in object for the user (placeholder only)
 
-from flask import g  # Flask's per-request scratchpad; g.user = whoever is logged in 
+import jwt  # PyJWT, builds and signs the login tokens
+from flask import current_app, g  # current_app = whichever app is running; g = per-request scratchpad, g.user = whoever is logged in
 
 from app.errors import ApiError
+
+TOKEN_LIFETIME = timedelta(hours=1)  # after this the user has to log in again
+
+
+def create_token(user):
+    """Return a signed login token (JWT) for this user."""
+    claims = {
+        "sub": str(user.id),  # who the token belongs to; PyJWT needs this to be a string
+        "exp": datetime.now(timezone.utc) + TOKEN_LIFETIME,  # when it stops working
+    }
+    return jwt.encode(claims, current_app.config["SECRET_KEY"], algorithm="HS256")
 
 
 def login_required(view): # view = the route function this decorator sits on
