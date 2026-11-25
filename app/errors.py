@@ -65,3 +65,13 @@ def reject_unknown_fields(data, allowed): # data = the request body, allowed = t
     for key in data: # go through every field name in the body, one at a time
         if key not in allowed: # this checks if the field name is missing from the allowed list
             raise ApiError(400, f"unknown field: {key}", key) # then stop with a 400 naming that field
+
+
+def require_fields(data, required):
+    """ raise 400 if the body isn't a JSON object or data is missing from the required field """
+    if not isinstance(data, dict): # guard the function, so it checks if the body is a dictionary before looping
+        raise ApiError(400, "request body must be a JSON object") # raise ApiError if it isn't the correct type
+
+    for name in required:   # this runs through the required fields
+        if name not in data: # is this required field missing from the body?
+            raise ApiError(400, f"{name} is required", name)
