@@ -21,14 +21,10 @@ def create_token(user):
 
 
 def login_required(view): # view = the route function this decorator sits on
-    """ Make sure someone is logged in, and store them in g.user before the route runs.
-    
-    PLACEHOLDER: everyone is treated as user 1 until real token login is merged.
-    """
+    """ Make sure someone is logged in, and store them in g.user before the route runs."""
 
     @wraps(view) # without this, Flask would see every protected route as "wrapper"
     def wrapper(*args, **kwargs): # accept whatever the route takes (game_id, review_id...)
-        # TODO : read the Bearer token, raise 401 if missing/invalid/expired, load the real user
         g.user = load_user_from_token() # raises 401 if there is no valid token
         return view(*args, **kwargs) # check passed, so run the actual route
 
@@ -36,7 +32,7 @@ def login_required(view): # view = the route function this decorator sits on
 
 
 def load_user_from_token():
-    """ Read the Bearer token from teh request and return its user, or raise 401 """
+    """ Read the Bearer token from the request and return its user, or raise 401 """
     header = request.headers.get("Authorization", "") # e.g "Bearer eyJhbGciOi..."
     scheme, _, token = header.partition(" ") # split at the first space: "Bearer" and the token
     if scheme != "Bearer" or not token: # no header, wrong word, or nothing after it
@@ -53,7 +49,7 @@ def load_user_from_token():
     if user is None: # its a valid token but the account doesn't exist anymore
         raise ApiError(401, "invalid token")
     return user
-        
+
 
 def maintainer_required(view):
     """Only let maintainers through. goes UNDER @login_required, because it needs g.user"""
