@@ -1,0 +1,27 @@
+meta {
+  name: POST games - blank title
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/games
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "   "
+  }
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "title must not be blank", "field": "title"}});
+  });
+}

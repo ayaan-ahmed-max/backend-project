@@ -62,10 +62,15 @@ class CatalogueChange(db.Model):
         nullable=False
     )
 
-    field = db.Column(db.String(100))
+    field = db.Column(db.String(100), nullable=False)
     old_value = db.Column(db.Text)
     new_value = db.Column(db.Text)
-    changed_at = db.Column(db.DateTime)
+
+    changed_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        server_default=db.func.current_timestamp()
+    )
 
     __table_args__ = (
         db.CheckConstraint(

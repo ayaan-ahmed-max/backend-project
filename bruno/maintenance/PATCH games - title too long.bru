@@ -1,0 +1,28 @@
+meta {
+  name: PATCH games - title too long
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/games/3
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "title must be 200 characters or fewer", "field": "title"}});
+  });
+
+}

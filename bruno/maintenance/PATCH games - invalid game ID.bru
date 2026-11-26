@@ -1,0 +1,28 @@
+meta {
+  name: PATCH games - invalid game ID
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/games/abc
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Updated Example Game"
+  }
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "id must be an integer", "field": "id"}});
+  });
+
+}
