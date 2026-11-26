@@ -1,0 +1,29 @@
+meta {
+  name: Reply unknown field 400
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/threads/12/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Shield of Chaos.",
+    "user_id": 7
+  }
+}
+
+tests {
+  test("400: unknown field: user_id", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "unknown field: user_id", field: "user_id" });
+  });
+}

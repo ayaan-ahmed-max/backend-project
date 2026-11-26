@@ -1,0 +1,25 @@
+meta {
+  name: Create thread no token 401
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Best weapon for a first run?",
+    "body": "I keep dying in Elysium. Which weapon would you start with?"
+  }
+}
+
+tests {
+  test("401: authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.eql({ code: 401, message: "authentication required", field: null });
+  });
+}

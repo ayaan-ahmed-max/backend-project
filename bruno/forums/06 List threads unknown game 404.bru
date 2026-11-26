@@ -1,0 +1,18 @@
+meta {
+  name: List threads unknown game 404
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/games/99999/threads
+  body: none
+  auth: none
+}
+
+tests {
+  test("404: game not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "game not found", field: "id" });
+  });
+}

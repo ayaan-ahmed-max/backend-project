@@ -1,0 +1,18 @@
+meta {
+  name: List threads page 0 422
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/games/3/threads?page=0
+  body: none
+  auth: none
+}
+
+tests {
+  test("422: page must be 1 or more", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "page must be 1 or more", field: "page" });
+  });
+}

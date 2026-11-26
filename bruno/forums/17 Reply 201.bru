@@ -1,0 +1,29 @@
+meta {
+  name: Reply 201
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/threads/12/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Shield of Chaos. The block saves you."
+  }
+}
+
+tests {
+  test("201 with the new post", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body).to.include({ thread_id: 12, user_id: 2, body: "Shield of Chaos. The block saves you." });
+    expect(res.body.created_at).to.equal(res.body.updated_at);
+  });
+}

@@ -1,0 +1,18 @@
+meta {
+  name: List posts unknown thread 404
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/threads/99999/posts
+  body: none
+  auth: none
+}
+
+tests {
+  test("404: thread not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "thread not found", field: "id" });
+  });
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Reply too long 422
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/threads/12/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+script:pre-request {
+  req.setBody({ body: "a".repeat(5001) }); // 5001 characters
+}
+
+tests {
+  test("422: body must be 5000 characters or fewer", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "body must be 5000 characters or fewer", field: "body" });
+  });
+}

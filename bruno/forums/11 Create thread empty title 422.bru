@@ -1,0 +1,29 @@
+meta {
+  name: Create thread empty title 422
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "title": "   ",
+    "body": "Which weapon would you start with?"
+  }
+}
+
+tests {
+  test("422: title must not be empty", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "title must not be empty", field: "title" });
+  });
+}
