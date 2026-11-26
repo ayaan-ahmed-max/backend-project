@@ -1,0 +1,36 @@
+meta {
+  name: POST games - happy
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/games
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Example Game",
+    "description": "Example description"
+  }
+}
+
+tests {
+  test("Status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Game ID is returned", function() {
+    expect(res.getBody().id).to.be.a("number");
+  });
+
+  test("Game title is correct", function() {
+    expect(res.getBody().title).to.equal("Example Game");
+  });
+
+  test("Game description is correct", function() {
+    expect(res.getBody().description).to.equal("Example description");
+  });
+}

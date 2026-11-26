@@ -1,0 +1,26 @@
+meta {
+  name: PATCH games - empty body
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/games/3
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "at least one accepted field is required", "field": null}});
+  });
+
+}
