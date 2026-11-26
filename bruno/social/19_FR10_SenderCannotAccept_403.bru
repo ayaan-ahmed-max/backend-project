@@ -1,0 +1,31 @@
+meta {
+  name: FR10_SenderCannotAccept_403
+  type: http
+  seq: 19
+}
+
+patch {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "action": "accept" }
+}
+
+tests {
+  test("FR10_SenderCannotAccept_403: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 403, "message": "only the recipient may accept this request", "field": null}});
+  });
+}

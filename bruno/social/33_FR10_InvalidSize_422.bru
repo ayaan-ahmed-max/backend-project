@@ -1,0 +1,19 @@
+meta {
+  name: FR10_InvalidSize_422
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/users/{{socialSenderId}}/friends?size=101
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_InvalidSize_422: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "size must be between 1 and 100", "field": "size"}});
+  });
+}

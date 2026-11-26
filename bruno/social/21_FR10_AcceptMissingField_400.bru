@@ -1,0 +1,31 @@
+meta {
+  name: FR10_AcceptMissingField_400
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("FR10_AcceptMissingField_400: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "action is required", "field": "action"}});
+  });
+}

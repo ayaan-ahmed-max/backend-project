@@ -1,0 +1,19 @@
+meta {
+  name: FR10_PageZero_422
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/users/{{socialSenderId}}/friends?page=0
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_PageZero_422: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "page must be 1 or more", "field": "page"}});
+  });
+}

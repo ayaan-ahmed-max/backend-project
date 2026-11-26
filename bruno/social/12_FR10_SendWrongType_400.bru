@@ -1,0 +1,31 @@
+meta {
+  name: FR10_SendWrongType_400
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/friends/requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "user_id": true }
+}
+
+tests {
+  test("FR10_SendWrongType_400: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "user_id must be an integer", "field": "user_id"}});
+  });
+}

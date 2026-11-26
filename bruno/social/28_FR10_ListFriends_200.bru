@@ -1,0 +1,19 @@
+meta {
+  name: FR10_ListFriends_200
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{baseUrl}}/users/{{socialSenderId}}/friends
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_ListFriends_200: public response has exact items and pagination", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({ items: [{ id: bru.getVar("socialRecipientId"), username: bru.getVar("socialRecipientUsername") }], page: 1, size: 20, total: 1 });
+  });
+}

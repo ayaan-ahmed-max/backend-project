@@ -1,0 +1,33 @@
+meta {
+  name: FR10_AcceptRequest_200
+  type: http
+  seq: 26
+}
+
+patch {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "action": "accept" }
+}
+
+tests {
+  test("FR10_AcceptRequest_200: recipient changes only status", function () {
+    const before = bru.getVar("socialRequestBefore");
+    expect(res.getStatus()).to.equal(200);
+    expect(before).to.be.an("object");
+    expect(before.status).to.equal("pending");
+    expect(res.getBody()).to.deep.equal(Object.assign({}, before, { status: "accepted" }));
+  });
+}
