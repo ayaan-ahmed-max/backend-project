@@ -1,0 +1,34 @@
+meta {
+  name: Create thread 201
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "title": "Best weapon for a first run?",
+    "body": "I keep dying in Elysium. Which weapon would you start with?"
+  }
+}
+
+tests {
+  test("201 with the thread and its first post", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.game_id).to.equal(3);
+    expect(res.body.user_id).to.equal(7);
+    expect(res.body.title).to.equal("Best weapon for a first run?");
+    expect(res.body.first_post.thread_id).to.equal(res.body.id);
+    expect(res.body.first_post.user_id).to.equal(7);
+    expect(res.body.first_post.body).to.equal("I keep dying in Elysium. Which weapon would you start with?");
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Create thread unknown game 404
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/games/99999/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "title": "Best weapon for a first run?",
+    "body": "I keep dying in Elysium. Which weapon would you start with?"
+  }
+}
+
+tests {
+  test("404: game not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "game not found", field: "id" });
+  });
+}

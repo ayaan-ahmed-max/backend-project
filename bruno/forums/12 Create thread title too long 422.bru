@@ -1,0 +1,26 @@
+meta {
+  name: Create thread title too long 422
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+script:pre-request {
+  req.setBody({ title: "a".repeat(201), body: "Which one?" }); // 201 characters
+}
+
+tests {
+  test("422: title must be 200 characters or fewer", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "title must be 200 characters or fewer", field: "title" });
+  });
+}

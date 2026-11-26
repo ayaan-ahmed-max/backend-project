@@ -1,0 +1,18 @@
+meta {
+  name: List posts id not a number 400
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/threads/abc/posts
+  body: none
+  auth: none
+}
+
+tests {
+  test("400: id must be an integer", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "id must be an integer", field: "id" });
+  });
+}

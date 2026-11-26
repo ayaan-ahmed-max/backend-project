@@ -1,0 +1,24 @@
+meta {
+  name: List posts 200
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/threads/12/posts?page=1
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 in the shared list shape", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.keys("items", "page", "size", "total");
+  });
+  test("oldest first: post 40 by user 7, then post 41 by user 2", function () {
+    const [first, second] = res.body.items;
+    expect(first).to.include({ id: 40, thread_id: 12, user_id: 7, username: "pixelknight" });
+    expect(second).to.include({ id: 41, thread_id: 12, user_id: 2, username: "mira_plays",
+      body: "Shield of Chaos. The block saves you." });
+  });
+}

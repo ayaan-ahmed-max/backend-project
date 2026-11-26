@@ -1,0 +1,31 @@
+meta {
+  name: List threads 200
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/games/3/threads?page=1
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 in the shared list shape", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.keys("items", "page", "size", "total");
+    expect(res.body.page).to.equal(1);
+  });
+  test("thread 12 is listed with its username and post count", function () {
+    const t = res.body.items.find((item) => item.id === 12);
+    expect(t.game_id).to.equal(3);
+    expect(t.user_id).to.equal(7);
+    expect(t.username).to.equal("pixelknight");
+    expect(t.title).to.equal("Best weapon for a first run?");
+    expect(t.post_count).to.be.at.least(2);
+  });
+  test("newest first", function () {
+    const times = res.body.items.map((item) => item.created_at);
+    expect(times).to.eql([...times].sort().reverse());
+  });
+}

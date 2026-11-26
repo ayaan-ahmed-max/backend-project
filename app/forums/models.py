@@ -39,15 +39,18 @@ class Thread(db.Model):
         order_by="Post.id",
     )
 
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "game_id": self.game_id,
-            "user_id": self.user_id,
-            "title": self.title,
-            "post_count": self.post_count,  # defined below the Post class
-            "created_at": to_iso(self.created_at),
-        }
+    author = db.relationship("User")  # thread.author.username; load it with joinedload in lists
+
+    def to_dict(self, list_item=False):
+        """list_item=True adds username and post_count, for GET /games/{id}/threads."""
+        data = {"id": self.id, "game_id": self.game_id, "user_id": self.user_id}
+        if list_item:
+            data["username"] = self.author.username
+        data["title"] = self.title
+        data["created_at"] = to_iso(self.created_at)
+        if list_item:
+            data["post_count"] = self.post_count  # defined below the Post class
+        return data
 
 
 class Post(db.Model):
@@ -73,16 +76,17 @@ class Post(db.Model):
     )
 
     thread = db.relationship("Thread", back_populates="posts")
+    author = db.relationship("User")
 
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "thread_id": self.thread_id,
-            "user_id": self.user_id,
-            "body": self.body,
-            "created_at": to_iso(self.created_at),
-            "updated_at": to_iso(self.updated_at),
-        }
+    def to_dict(self, list_item=False):
+        """list_item=True adds username, for GET /threads/{id}/posts."""
+        data = {"id": self.id, "thread_id": self.thread_id, "user_id": self.user_id}
+        if list_item:
+            data["username"] = self.author.username
+        data["body"] = self.body
+        data["created_at"] = to_iso(self.created_at)
+        data["updated_at"] = to_iso(self.updated_at)
+        return data
 
 
 # post_count is worked out by the database as part of every thread query

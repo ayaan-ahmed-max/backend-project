@@ -1,0 +1,28 @@
+meta {
+  name: Create thread no title 400
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "body": "Which weapon would you start with?"
+  }
+}
+
+tests {
+  test("400: title is required", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "title is required", field: "title" });
+  });
+}
