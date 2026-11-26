@@ -1,82 +1,143 @@
+Task 1 D2 rows: games, platforms and catalogue maintenance
+Owner: Haarisah
 
-# Task 1 D2 rows: games, platforms and catalogue maintenance
+For: Zeeshan — combined D2 API inventory
 
-**Owner:** Haarisah
+Purpose: These are my seven maintainer API endpoint rows for the CMP5387 D2 Online Videogames Database with Social Features project. Zeeshan needs these rows to merge into the group's main API inventory. Each endpoint includes a happy input/output and numbered sad inputs/outputs so the examples can be reused for Bruno tests.
 
-**For:** Zeeshan — combined D2 API inventory
-
-**Purpose:** These are my seven maintainer API endpoint rows for the CMP5387 D2 Online Videogames Database with Social Features project. Zeeshan needs these rows to merge into the group's main API inventory. Each endpoint includes a happy input/output and numbered sad inputs/outputs so the examples can be reused for Bruno tests.
-
-**Conventions used in the examples**
-- Requests marked "Token: maintainer" use `Authorization: Bearer <token>` with a maintainer's access token.
+Conventions used in the examples
+- Requests marked "Token: maintainer" use Authorization: Bearer <token> with a maintainer's access token.
 - Game 3 and platform 2 are assumed to exist in the seed data. IDs of 99999 do not exist.
 - Example titles, dates and IDs are placeholders until the seed data is agreed.
 - Sad inputs and outputs are numbered so each input matches its output.
-- Error JSON follows Ayaan's proposed format: `{"error":{"code":400,"message":"...","field":"..."}}`.
-- Error checks follow the proposed order: 401, 400, 422, 404, 403, then 409.
+- Error JSON follows Ayaan's proposed format: {"error":{"code":400,"message":"...","field":"..."}}.
+- Error checks follow the agreed order: 401, 403 (maintainer access), 400, 422, 404, 403 (ownership), then 409. A player token with an invalid body returns 403 before request validation.
+- Blank-title error wording is proposed; page size 20 is illustrative.
 - FR identifiers and priorities are TBC until matched against the agreed requirements.
-
----
-
-## 1. Endpoint inventory rows
-
+1. Endpoint inventory rows
 | FR | Priority | Route | Method | Description | Users | Happy input | Happy output (status and body) | Sad inputs | Sad outputs (status and body) |
+
 |---|---|---|---|---|---|---|---|---|---|
-| TBC | TBC | /games | POST | Creates a new game in the catalogue. | Maintainer only | `POST /games`<br>Token: maintainer<br>`{"title":"Example Game","description":"Example description"}` | **201**<br>`{"id":101,"title":"Example Game","description":"Example description"}` | 1. No token<br>2. Missing title: `{"description":"Example description"}`<br>3. Title longer than 200 characters<br>4. Player token with valid body | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **400** `{"error":{"code":400,"message":"title is required","field":"title"}}`<br>3. **422** `{"error":{"code":422,"message":"title must be 200 characters or fewer","field":"title"}}`<br>4. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}` |
-| TBC | TBC | /games/{id} | PATCH | Updates accepted fields of an existing game. | Maintainer only | `PATCH /games/3`<br>Token: maintainer<br>`{"title":"Updated Example Game"}` | **200**<br>`{"id":3,"title":"Updated Example Game"}` | 1. No token<br>2. Empty body: `{}`<br>3. Title longer than 200 characters<br>4. Unknown game: `PATCH /games/99999`<br>5. Player token | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **400** `{"error":{"code":400,"message":"at least one accepted field is required","field":null}}`<br>3. **422** `{"error":{"code":422,"message":"title must be 200 characters or fewer","field":"title"}}`<br>4. **404** `{"error":{"code":404,"message":"game not found","field":"id"}}`<br>5. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}` |
-| TBC | TBC | /games/{id}/platforms/{platform_id} | PUT | Associates an existing platform with a game and stores its platform-specific release date. Repeating the request updates the same association rather than creating a duplicate. | Maintainer only | `PUT /games/3/platforms/2`<br>Token: maintainer<br>`{"release_date":"2025-03-15"}` | **200**<br>`{"game_id":3,"platform_id":2,"release_date":"2025-03-15"}` | 1. No token<br>2. Invalid date: `{"release_date":"not-a-date"}`<br>3. Unknown platform: `PUT /games/3/platforms/99999`<br>4. Player token | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **422** `{"error":{"code":422,"message":"release_date must use YYYY-MM-DD format","field":"release_date"}}`<br>3. **404** `{"error":{"code":404,"message":"platform not found","field":"platform_id"}}`<br>4. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}` |
-| TBC | TBC | /games/{id}/platforms/{platform_id} | DELETE | Removes the association between a game and a platform without deleting either record. | Maintainer only | `DELETE /games/3/platforms/2`<br>Token: maintainer<br>No body | **204**<br>No body | 1. No token<br>2. Invalid platform ID: `DELETE /games/3/platforms/abc`<br>3. Association not found<br>4. Player token | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **400** `{"error":{"code":400,"message":"platform_id must be an integer","field":"platform_id"}}`<br>3. **404** `{"error":{"code":404,"message":"game-platform association not found","field":"platform_id"}}`<br>4. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}` |
-| TBC | TBC | /games/{id} | DELETE | Deletes a game if the database's referential integrity constraints allow it. | Maintainer only | `DELETE /games/3`<br>Token: maintainer<br>No body<br>Assume no restricting dependencies | **204**<br>No body | 1. No token<br>2. Invalid ID: `DELETE /games/abc`<br>3. Unknown game: `DELETE /games/99999`<br>4. Player token<br>5. Game has restricting dependent records | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **400** `{"error":{"code":400,"message":"id must be an integer","field":"id"}}`<br>3. **404** `{"error":{"code":404,"message":"game not found","field":"id"}}`<br>4. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}`<br>5. **409** `{"error":{"code":409,"message":"game cannot be deleted while dependent records exist","field":"id"}}` |
-| TBC | TBC | /platforms | GET | Returns the available gaming platforms. | Anyone (proposed) | `GET /platforms`<br>No body, no token | **200**<br>`{"platforms":[{"id":1,"name":"PC"},{"id":2,"name":"Example Console"}]}` | 1. Database unavailable when retrieving platforms | 1. **500** `{"error":{"code":500,"message":"unable to retrieve platforms","field":null}}` |
-| TBC | TBC | /games/{id}/history | GET | Returns recorded changes to a game's catalogue details. Requires an agreed change-history storage mechanism. | Maintainer only | `GET /games/3/history`<br>Token: maintainer<br>No body | **200**<br>`{"changes":[{"field":"title","old_value":"Example Game","new_value":"Updated Example Game"}]}` | 1. No token<br>2. Invalid ID: `GET /games/abc/history`<br>3. Unknown game: `GET /games/99999/history`<br>4. Player token | 1. **401** `{"error":{"code":401,"message":"authentication required","field":null}}`<br>2. **400** `{"error":{"code":400,"message":"id must be an integer","field":"id"}}`<br>3. **404** `{"error":{"code":404,"message":"game not found","field":"id"}}`<br>4. **403** `{"error":{"code":403,"message":"maintainer access required","field":null}}` |
 
----
+| TBC | TBC | /games | POST | Creates a new game in the catalogue. | Maintainer only | POST /games
+Token: maintainer
+`{"title":"Example Game","description":"Example description"}` | 201
+`{"id":101,"title":"Example Game","description":"Example description"}` | 1. No token
+2. Player token with invalid body: {}
+3. Missing title: {"description":"Example description"}
+4. Title longer than 200 characters
+5. Blank title: {"title":"   "} | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 400 {"error":{"code":400,"message":"title is required","field":"title"}}
+4. 422 {"error":{"code":422,"message":"title must be 200 characters or fewer","field":"title"}}
+5. 422 {"error":{"code":422,"message":"title must not be blank","field":"title"}} |
 
-## 2. Database design rows
+| TBC | TBC | /games/{id} | PATCH | Updates accepted fields of an existing game. | Maintainer only | PATCH /games/3
+Token: maintainer
+`{"title":"Updated Example Game"}` | 200
+`{"id":3,"title":"Updated Example Game"}` | 1. No token
+2. Player token
+3. Invalid ID: PATCH /games/abc
+4. Empty body: {}
+5. Title longer than 200 characters
+6. Unknown game: PATCH /games/99999 | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 400 {"error":{"code":400,"message":"id must be an integer","field":"id"}}
+4. 400 {"error":{"code":400,"message":"at least one accepted field is required","field":null}}
+5. 422 {"error":{"code":422,"message":"title must be 200 characters or fewer","field":"title"}}
+6. 404 {"error":{"code":404,"message":"game not found","field":"id"}} |
 
+| TBC | TBC | /games/{id}/platforms/{platform_id} | PUT | Associates an existing platform with a game and stores its platform-specific release date. Repeating the request updates the same association rather than creating a duplicate. | Maintainer only | PUT /games/3/platforms/2
+Token: maintainer
+`{"release_date":"2025-03-15"}` | 200
+`{"game_id":3,"platform_id":2,"release_date":"2025-03-15"}` | 1. No token
+2. Player token
+3. Invalid date: {"release_date":"not-a-date"}
+4. Unknown platform: PUT /games/3/platforms/99999 | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 422 {"error":{"code":422,"message":"release_date must use YYYY-MM-DD format","field":"release_date"}}
+4. 404 {"error":{"code":404,"message":"platform not found","field":"platform_id"}} |
+
+| TBC | TBC | /games/{id}/platforms/{platform_id} | DELETE | Removes the association between a game and a platform without deleting either record. | Maintainer only | DELETE /games/3/platforms/2
+Token: maintainer
+No body | 204
+No body | 1. No token
+2. Player token
+3. Invalid platform ID: DELETE /games/3/platforms/abc
+4. Association not found | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 400 {"error":{"code":400,"message":"platform_id must be an integer","field":"platform_id"}}
+4. 404 {"error":{"code":404,"message":"game-platform association not found","field":"platform_id"}} |
+
+| TBC | TBC | /games/{id} | DELETE | Deletes a game if the database's referential integrity constraints allow it. | Maintainer only | DELETE /games/3
+Token: maintainer
+No body
+Assume no restricting dependencies | 204
+No body | 1. No token
+2. Player token
+3. Invalid ID: DELETE /games/abc
+4. Unknown game: DELETE /games/99999
+5. Game has restricting dependent records | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 400 {"error":{"code":400,"message":"id must be an integer","field":"id"}}
+4. 404 {"error":{"code":404,"message":"game not found","field":"id"}}
+5. 409 {"error":{"code":409,"message":"game cannot be deleted while dependent records exist","field":"id"}} |
+
+| TBC | TBC | /platforms | GET | Returns the available gaming platforms. | Anyone (proposed) | GET /platforms?page=1&size=20
+No body, no token | 200
+`{"items":[{"id":1,"name":"PC"},{"id":2,"name":"Example Console"}],"page":1,"size":20,"total":2}` | 1. Database unavailable when retrieving platforms | 1. 500 {"error":{"code":500,"message":"unable to retrieve platforms","field":null}} |
+
+| TBC | TBC | /games/{id}/history | GET | Returns recorded changes to a game's catalogue details. Requires an agreed change-history storage mechanism. | Maintainer only | GET /games/3/history?page=1&size=20
+Token: maintainer
+No body | 200
+`{"items":[{"field":"title","old_value":"Example Game","new_value":"Updated Example Game"}],"page":1,"size":20,"total":1}` | 1. No token
+2. Player token
+3. Invalid ID: GET /games/abc/history
+4. Unknown game: GET /games/99999/history | 1. 401 {"error":{"code":401,"message":"authentication required","field":null}}
+2. 403 {"error":{"code":403,"message":"maintainer access required","field":null}}
+3. 400 {"error":{"code":400,"message":"id must be an integer","field":"id"}}
+4. 404 {"error":{"code":404,"message":"game not found","field":"id"}} |
+2. Database design rows
 These tables support the seven endpoints. The full database specification is in my D2 database design contribution.
 
 | Table | Columns (type) | Keys and relationships | Constraints |
+
 |---|---|---|---|
-| games | id (INTEGER)<br>title (VARCHAR(200))<br>description (type per approved schema) | PK: id<br>Referenced by game_platforms and other game-related tables. | Game titles must satisfy the approved 200-character limit.<br>Game deletion must respect the final ON DELETE rules. |
-| platforms | id (INTEGER)<br>name (type per approved schema) | PK: id<br>Referenced by game_platforms. | A platform must exist before it can be associated with a game. |
-| game_platforms | game_id (INTEGER)<br>platform_id (INTEGER)<br>release_date (DATE) | Composite PK: (game_id, platform_id)<br>FK: game_id references games.id<br>FK: platform_id references platforms.id | Composite PK prevents duplicate associations.<br>release_date is specific to the game-platform pair. |
+
+| games | id (INTEGER)
+title (VARCHAR(200))
+description (type per approved schema) | PK: id
+Referenced by game_platforms and other game-related tables. | Game titles must satisfy the approved 200-character limit.
+Game deletion must respect the final ON DELETE rules. |
+
+| platforms | id (INTEGER)
+name (type per approved schema) | PK: id
+Referenced by game_platforms. | A platform must exist before it can be associated with a game. |
+
+| game_platforms | game_id (INTEGER)
+platform_id (INTEGER)
+release_date (DATE) | Composite PK: (game_id, platform_id)
+FK: game_id references games.id
+FK: platform_id references platforms.id | Composite PK prevents duplicate associations.
+release_date is specific to the game-platform pair. |
+
 | catalogue_changes | Fields to confirm against approved schema | Records changes to catalogue data. Exact keys and relationships to confirm. | Needed to support GET /games/{id}/history. The group must confirm how history is stored and generated. |
 
-**Database note:** SQLite does not enforce the length written in `VARCHAR(200)` automatically. A `CHECK` constraint is needed for database-level length enforcement.
-
----
-
-## 3. Design decisions
-
+Database note: SQLite does not enforce the length written in VARCHAR(200) automatically. A CHECK constraint is needed for database-level length enforcement.
+3. Design decisions
 | Decision | Alternative rejected | Reason | Trade-off |
+
 |---|---|---|---|
-| Store `release_date` in `game_platforms`. | Store one `release_date` in `games`. | The same game can have different release dates on different platforms. The date therefore belongs to the game-platform relationship. | Retrieving release dates requires querying the platform associations rather than one field in games. |
 
----
-
-## 4. Assumptions
-
-1. **Maintainer authentication:** Catalogue modification endpoints require a valid maintainer token. Missing authentication returns 401; insufficient permissions return 403.
-
-2. **Example data:** Game 3 and platform 2 are placeholders for existing records. Actual IDs and names must match Victor's agreed seed data.
-
-3. **Title validation:** The examples use the approved maximum game-title length of 200 characters.
-
-4. **Platform-specific release dates:** `release_date` is stored in `game_platforms`, not as a single field in `games`.
-
-5. **PUT behaviour:** Repeating the same game-platform PUT request should not create duplicate associations.
-
-6. **DELETE responses:** Successful DELETE examples use 204 with no response body, matching Ayaan's examples.
-
-7. **Foreign-key restrictions:** Deleting a game must respect the final database constraints. A deletion blocked by dependent records is represented as 409 Conflict.
-
-8. **Change history:** The history endpoint depends on confirming the catalogue change-recording mechanism and schema.
-
-9. **FR and priority:** These values remain TBC until checked against the agreed functional requirements.
-
-10. **Final integration:** Zeeshan should confirm status codes, permissions, accepted request fields and JSON conventions when merging the group's endpoint rows.
-
----
-
-
+| Store release_date in game_platforms. | Store one release_date in games. | The same game can have different release dates on different platforms. The date therefore belongs to the game-platform relationship. | Retrieving release dates requires querying the platform associations rather than one field in games. |
+4. Assumptions
+1. Maintainer authentication: Catalogue modification endpoints require a valid maintainer token. Missing authentication returns 401; insufficient permissions return 403.
+2. Example data: Game 3 and platform 2 are placeholders for existing records. Actual IDs and names must match Victor's agreed seed data.
+3. Title validation: The examples use the approved maximum game-title length of 200 characters.
+4. Platform-specific release dates: release_date is stored in game_platforms, not as a single field in games.
+5. PUT behaviour: Repeating the same game-platform PUT request should not create duplicate associations.
+6. DELETE responses: Successful DELETE examples use 204 with no response body, matching Ayaan's examples.
+7. Foreign-key restrictions: Deleting a game must respect the final database constraints. A deletion blocked by dependent records is represented as 409 Conflict.
+8. Change history: The history endpoint depends on confirming the catalogue change-recording mechanism and schema.
+9. FR and priority: These values remain TBC until checked against the agreed functional requirements.
+10. Final integration: Zeeshan should confirm status codes, permissions, accepted request fields and JSON conventions when merging the group's endpoint rows.
