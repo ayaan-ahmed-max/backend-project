@@ -23,6 +23,15 @@ class Game(db.Model):
         ),
     )
 
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "developer": self.developer,
+            "publisher": self.publisher,
+        }
+
 class Genre(db.Model):
     __tablename__ = "genres"
 

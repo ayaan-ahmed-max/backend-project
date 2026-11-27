@@ -1,0 +1,26 @@
+meta {
+  name: GET games id - invalid id
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/games/abc
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "id must be an integer", "field": "id"}});
+  });
+}
