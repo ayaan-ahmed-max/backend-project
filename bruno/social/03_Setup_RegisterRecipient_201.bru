@@ -1,0 +1,41 @@
+meta {
+  name: Setup_RegisterRecipient_201
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{socialRecipientUsername}}",
+    "email": "{{socialRecipientEmail}}",
+    "password": "{{socialTestPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 && Number.isInteger(res.getBody().id)) {
+    bru.setVar("socialRecipientId", res.getBody().id);
+  }
+}
+
+tests {
+  test("Setup_RegisterRecipient_201: fresh player account created", function () {
+    const body = res.getBody();
+    expect(res.getStatus()).to.equal(201);
+    expect(body).to.have.all.keys("id", "username", "role", "bio", "created_at");
+    expect(Number.isInteger(body.id)).to.equal(true);
+    expect(body.id).to.be.above(0);
+    expect(body.username).to.equal(bru.getVar("socialRecipientUsername"));
+    expect(body.role).to.equal("player");
+  });
+}

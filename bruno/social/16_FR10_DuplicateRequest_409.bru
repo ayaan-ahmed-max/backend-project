@@ -1,0 +1,31 @@
+meta {
+  name: FR10_DuplicateRequest_409
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/friends/requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "user_id": {{socialRecipientId}} }
+}
+
+tests {
+  test("FR10_DuplicateRequest_409: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 409, "message": "friendship or request already exists", "field": "user_id"}});
+  });
+}

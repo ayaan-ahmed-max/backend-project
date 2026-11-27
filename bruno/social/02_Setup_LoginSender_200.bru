@@ -1,0 +1,40 @@
+meta {
+  name: Setup_LoginSender_200
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{socialSenderEmail}}",
+    "password": "{{socialTestPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && typeof res.getBody().access_token === "string") {
+    bru.setVar("socialSenderToken", res.getBody().access_token);
+  }
+}
+
+tests {
+  test("Setup_LoginSender_200: token belongs to the new account", function () {
+    const body = res.getBody();
+    expect(res.getStatus()).to.equal(200);
+    expect(body).to.have.all.keys("access_token", "token_type", "expires_in", "user_id");
+    expect(body.access_token).to.be.a("string").and.not.empty;
+    expect(body.token_type).to.equal("Bearer");
+    expect(body.expires_in).to.equal(3600);
+    expect(body.user_id).to.equal(bru.getVar("socialSenderId"));
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: FR10_StrangerStillUnconnected_200
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/users/{{socialStrangerId}}/friends
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_StrangerStillUnconnected_200: public response has exact items and pagination", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({ items: [], page: 1, size: 20, total: 0 });
+  });
+}

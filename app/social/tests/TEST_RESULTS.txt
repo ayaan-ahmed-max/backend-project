@@ -1,0 +1,117 @@
+TASK 6 — FRIENDSHIP MVP TEST RESULTS
+
+Recorded run: 25 November 2026
+Slice owner: Hussain Mansour
+Base source: uploaded backend-project-main.zip, commit
+d503891f9f53691bb06ea8e02270a62d9f9e4fe1, plus the friendship implementation.
+
+OVERALL STATUS
+
+The isolated friendship-route and database tests passed. Full integration is
+blocked by the supplied shared authentication placeholder, which ignores bearer
+tokens and assigns user 1 to every protected request.
+
+These are results from the recorded run, not a new run performed when this
+report was added. Later package edits changed documentation and packaging only;
+endpoint logic and test assertions were checked to be unchanged.
+
+RESULTS
+
+Suite                              Passed   Failed   Total
+Isolated Python route/database       108        0      108
+Production-authentication Python        0        4        4
+Bruno named tests                      23       14       37
+
+The isolated Python suite completed in 10.88 seconds. The production-auth suite
+completed in 0.50 seconds. No Python tests were skipped or marked xfail.
+
+Bruno executed all 35 request files: 21 requests passed all their tests and
+14 requests had failed tests. All six registration/login setup requests passed.
+There were no parser, JavaScript or transport execution errors in the completed
+Bruno run. Request counts and named-test counts measure different things.
+
+ENVIRONMENT
+
+Python 3.13.5; pytest 9.2.0; Flask 3.1.3; Flask-SQLAlchemy 3.1.1;
+SQLAlchemy 2.1.9; PyJWT 2.15.0; Werkzeug 3.1.9; Bruno CLI 4.4.0.
+Application dependencies matched the uploaded requirements.txt.
+Tests used isolated/disposable SQLite databases. Temporary servers were stopped.
+
+WHAT THE 108 PASSING TESTS COVER
+
+- Sending requests with either participant as the sender and storing one
+  canonical row per user pair.
+- Preventing self-requests and duplicate pending or accepted relationships.
+- Allowing only the recipient to accept; rejecting senders, unrelated users
+  and maintainers who are not the recipient.
+- Accepting the existing row without changing its ID, sender or timestamp.
+- Validating JSON bodies, required fields, unknown fields and strict types;
+  rejecting booleans as user IDs; checking the agreed error order.
+- Returning accepted friends in both directions, excluding pending requests,
+  exposing only id/username and keeping pagination stable.
+- Handling malformed or unknown IDs and pagination values, including oversized
+  SQLite IDs and a very large valid page number.
+- Enforcing UNIQUE, CHECK, NOT NULL and foreign-key RESTRICT constraints.
+- Rolling back a write after an injected commit failure, confirming unchanged
+  database rows and a successful subsequent retry.
+
+The isolated write-route tests supply a chosen user through a fixture in a
+temporary Flask app. They exercise the real route logic, ownership helper,
+request parsing, errors and database. They do not validate bearer tokens.
+
+OBSERVED PRODUCTION-AUTHENTICATION FAILURES
+
+Check                         Expected              Observed
+POST without a token          401                   201; created as user 1
+PATCH without a token         401                   403; treated as user 1
+POST with an invalid token    401                   201; created as user 1
+POST with a user 7 token      Sender 7, pair (2,7)   Sender 1, pair (1,2)
+
+These four tests use production authentication unchanged. They are normal
+failing tests; they have not been skipped or given expected-failure markers.
+
+WHY THE BRUNO INTEGRATION RUN HAS FAILURES
+
+The missing-token POST returned 201 and created a relationship. The later
+happy-path POST then returned 409 because that pair already existed. Its
+request-ID variable was therefore not captured, which affected later PATCH
+checks and the accepted-friends lists. The reversed-duplicate request also
+returned 422 because the recipient's token was ignored and the caller was
+still treated as user 1.
+
+The 14 failed Bruno tests include these downstream effects. The completed run
+verifies that the collection parses and executes, but full integration remains
+unverified until shared authentication is implemented and the suite is rerun.
+
+HOW TO REPRODUCE
+
+From the repository root, install the application and test dependencies:
+
+  python -m pip install -r requirements.txt
+  python -m pip install -r app/social/requirements-test.txt
+
+Run the isolated suite:
+
+  python -m pytest app/social/tests/test_friend_routes.py app/social/tests/test_friendship_model.py -q
+
+Run the production-authentication checks:
+
+  python -m pytest app/social/tests/test_social_auth_integration.py -q
+
+With the API running against a disposable database containing the users and
+friendships tables, open the project's bruno collection, select the local
+environment, check baseUrl, and run requests 01 to 35 in the social folder in
+order, without parallel execution. Setup creates three fresh test accounts and
+captures their IDs and tokens. For the CLI, run from the bruno directory:
+
+  bru run social --env local
+
+REMAINING WORK
+
+Complete/merge the shared login_required implementation so it validates tokens
+and loads the real user. Then rerun the production-authentication checks and
+the entire social Bruno folder, and record the new results.
+
+Scope is sending requests, accepting requests and listing accepted friends.
+Follows, feed and DELETE routes are outside this MVP. No performance benchmark
+or concurrent-request load test was run.

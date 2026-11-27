@@ -1,0 +1,25 @@
+meta {
+  name: FR10_BeforeRequest_200
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/users/{{socialSenderId}}/friends
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("socialBeforeFriends", res.getBody());
+  }
+}
+
+tests {
+  test("FR10_BeforeRequest_200: public response has exact items and pagination", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({ items: [], page: 1, size: 20, total: 0 });
+  });
+}

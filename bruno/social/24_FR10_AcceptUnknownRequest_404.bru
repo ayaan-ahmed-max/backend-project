@@ -1,0 +1,31 @@
+meta {
+  name: FR10_AcceptUnknownRequest_404
+  type: http
+  seq: 24
+}
+
+patch {
+  url: {{baseUrl}}/friends/requests/2147483647
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "action": "accept" }
+}
+
+tests {
+  test("FR10_AcceptUnknownRequest_404: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 404, "message": "friend request not found", "field": "id"}});
+  });
+}

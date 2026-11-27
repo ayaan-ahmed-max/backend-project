@@ -1,0 +1,62 @@
+meta {
+  name: Setup_RegisterSender_201
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{socialSenderUsername}}",
+    "email": "{{socialSenderEmail}}",
+    "password": "{{socialTestPassword}}"
+  }
+}
+
+script:pre-request {
+  const run = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  ["Sender", "Recipient", "Stranger"].forEach(function (role) {
+    ["Id", "Token", "Username", "Email"].forEach(function (suffix) {
+      bru.deleteVar("social" + role + suffix);
+    });
+    const username = "fr10_" + run + "_" + ({Sender: "s", Recipient: "r", Stranger: "x"})[role];
+    bru.setVar("social" + role + "Username", username);
+    bru.setVar("social" + role + "Email", username + "@example.test");
+  });
+  ["socialRequestId", "socialRequestBefore", "socialBeforeFriends"].forEach(function (key) {
+    bru.deleteVar(key);
+  });
+  bru.setVar("socialTestPassword", "Social-MVP-" + run + "!7");
+}
+
+script:post-response {
+  if (res.getStatus() === 201 && Number.isInteger(res.getBody().id)) {
+    bru.setVar("socialSenderId", res.getBody().id);
+  }
+}
+
+tests {
+  test("Setup_RegisterSender_201: fresh player account created", function () {
+    const body = res.getBody();
+    expect(res.getStatus()).to.equal(201);
+    expect(body).to.have.all.keys("id", "username", "role", "bio", "created_at");
+    expect(Number.isInteger(body.id)).to.equal(true);
+    expect(body.id).to.be.above(0);
+    expect(body.username).to.equal(bru.getVar("socialSenderUsername"));
+    expect(body.role).to.equal("player");
+  });
+}
+
+docs {
+  AUTH BLOCKER: login_required currently hardcodes user 1. This suite must fail until real authentication is merged.
+  Run the whole social folder in sequence with the local environment and a disposable database containing the users and friendships tables. Setup creates three fresh accounts and captures their IDs and tokens for later requests.
+}

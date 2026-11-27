@@ -1,0 +1,19 @@
+meta {
+  name: FR10_ListUnknownUser_404
+  type: http
+  seq: 34
+}
+
+get {
+  url: {{baseUrl}}/users/2147483647/friends
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_ListUnknownUser_404: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 404, "message": "user not found", "field": "id"}});
+  });
+}

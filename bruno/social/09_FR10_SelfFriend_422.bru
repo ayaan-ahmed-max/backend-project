@@ -1,0 +1,31 @@
+meta {
+  name: FR10_SelfFriend_422
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/friends/requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  { "user_id": {{socialSenderId}} }
+}
+
+tests {
+  test("FR10_SelfFriend_422: status and complete error contract", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "cannot send a friend request to yourself", "field": "user_id"}});
+  });
+}
