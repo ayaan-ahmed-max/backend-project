@@ -1,0 +1,30 @@
+meta {
+  name: GET genres - happy
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/genres
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Paged list shape", function() {
+    const body = res.getBody();
+    expect(body.items).to.be.an("array");
+    expect(body.page).to.equal(1);
+    expect(body.size).to.equal(20);
+    expect(body.total).to.be.above(0);
+  });
+}

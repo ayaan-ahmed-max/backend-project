@@ -1,0 +1,30 @@
+meta {
+  name: GET genres - size too big
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/genres?size=500
+  body: none
+  auth: inherit
+}
+
+params:query {
+  size: 500
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "size must be between 1 and 100", "field": "size"}});
+  });
+}

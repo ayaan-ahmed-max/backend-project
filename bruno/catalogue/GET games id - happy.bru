@@ -1,0 +1,30 @@
+meta {
+  name: GET games id - happy
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/games/3
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Correct game with genres and platforms", function() {
+    const body = res.getBody();
+    expect(body.id).to.equal(3);
+    expect(body.genres).to.be.an("array");
+    expect(body.platforms).to.be.an("array");
+    expect(body).to.have.property("average_rating");
+  });
+}
