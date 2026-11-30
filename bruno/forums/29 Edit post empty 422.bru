@@ -1,0 +1,28 @@
+meta {
+  name: Edit post empty 422
+  type: http
+  seq: 29
+}
+
+patch {
+  url: {{baseUrl}}/posts/41
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "   "
+  }
+}
+
+tests {
+  test("422: body must not be empty", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "body must not be empty", field: "body" });
+  });
+}

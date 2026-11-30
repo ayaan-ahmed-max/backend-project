@@ -1,0 +1,22 @@
+meta {
+  name: Delete another player's thread 403
+  type: http
+  seq: 41
+}
+
+delete {
+  url: {{baseUrl}}/threads/12
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+tests {
+  test("403: you can only delete your own threads", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "you can only delete your own threads", field: null });
+  });
+}

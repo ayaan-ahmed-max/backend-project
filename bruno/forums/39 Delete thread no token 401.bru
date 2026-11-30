@@ -1,0 +1,18 @@
+meta {
+  name: Delete thread no token 401
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{baseUrl}}/threads/12
+  body: none
+  auth: none
+}
+
+tests {
+  test("401: authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.eql({ code: 401, message: "authentication required", field: null });
+  });
+}

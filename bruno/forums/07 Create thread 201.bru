@@ -21,6 +21,12 @@ body:json {
   }
 }
 
+script:post-response {
+  // saved for the Should requests further down, so they never touch the seed rows
+  bru.setVar("newThreadId", res.body.id);
+  bru.setVar("newFirstPostId", res.body.first_post.id);
+}
+
 tests {
   test("201 with the thread and its first post", function () {
     expect(res.status).to.equal(201);

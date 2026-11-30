@@ -1,0 +1,34 @@
+meta {
+  name: Edit post 200
+  type: http
+  seq: 25
+}
+
+patch {
+  url: {{baseUrl}}/posts/{{newPostId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Shield of Chaos. The block and the dash save you."
+  }
+}
+
+tests {
+  test("200 with the new text", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.user_id).to.equal(2);
+    expect(res.body.body).to.equal("Shield of Chaos. The block and the dash save you.");
+    expect(res.body.updated_at >= res.body.created_at).to.equal(true);
+  });
+}
+
+docs {
+  Edits the reply made by request 17 (not seed post 41), so the seed data stays the same and the folder can be run again.
+}

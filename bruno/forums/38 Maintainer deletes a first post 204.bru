@@ -1,0 +1,30 @@
+meta {
+  name: Maintainer deletes a first post 204
+  type: http
+  seq: 38
+}
+
+delete {
+  url: {{baseUrl}}/posts/{{newFirstPostId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token1}}
+}
+
+tests {
+  test("204: a maintainer can delete any post", function () {
+    expect(res.status).to.equal(204);
+  });
+  test("the thread stays, now with no posts", async function () {
+    const r = await bru.sendRequest({ method: "GET", url: bru.interpolate("{{baseUrl}}/threads/{{newThreadId}}/posts") });
+    expect(r.status).to.equal(200);
+    expect(r.data.total).to.equal(0);
+  });
+}
+
+docs {
+  Deletes the first post of the thread made by request 07 by user 7. Deleting a first post leaves the thread.
+}

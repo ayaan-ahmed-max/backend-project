@@ -1,0 +1,31 @@
+meta {
+  name: Setup reply from another player
+  type: http
+  seq: 45
+}
+
+post {
+  url: {{baseUrl}}/threads/{{busyThreadId}}/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Reply by user 2."
+  }
+}
+
+script:post-response {
+  bru.setVar("busyReplyId", res.body.id);
+}
+
+tests {
+  test("201: reply made", function () {
+    expect(res.status).to.equal(201);
+  });
+}
