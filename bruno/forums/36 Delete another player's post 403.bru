@@ -1,0 +1,27 @@
+meta {
+  name: Delete another player's post 403
+  type: http
+  seq: 36
+}
+
+delete {
+  url: {{baseUrl}}/posts/41
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  test("403: you can only delete your own posts", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "you can only delete your own posts", field: null });
+  });
+  test("post 41 is unchanged", async function () {
+    const r = await bru.sendRequest({ method: "GET", url: bru.interpolate("{{baseUrl}}/threads/12/posts") });
+    const p = r.data.items.find((item) => item.id === 41);
+    expect(p.body).to.equal("Shield of Chaos. The block saves you.");
+  });
+}

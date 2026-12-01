@@ -1,0 +1,33 @@
+meta {
+  name: Delete own thread 204
+  type: http
+  seq: 43
+}
+
+delete {
+  url: {{baseUrl}}/threads/{{newThreadId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status };
+    }
+  }
+  test("204: the author deletes a thread nobody else posted in", function () {
+    expect(res.status).to.equal(204);
+  });
+  test("the thread is gone", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/threads/{{newThreadId}}/posts") });
+    expect(r.status).to.equal(404);
+  });
+}

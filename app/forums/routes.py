@@ -6,13 +6,18 @@ Must endpoints:
     GET  /threads/{id}/posts    list a thread's posts, oldest first
     POST /threads/{id}/posts    reply to a thread
 
+Should endpoints:
+    DELETE /threads/{id}        maintainer: any thread; author: only while nobody else has posted
+    PATCH  /posts/{id}          author only (maintainers can't edit other players' posts)
+    DELETE /posts/{id}          author or maintainer
+
 Checks run in the team's order: 401, 400, 422, 404 (then 403, 409 for the Should routes).
 """
 
 from flask import Blueprint, g, request
 from sqlalchemy.orm import joinedload
 
-from app.auth import login_required
+from app.auth import check_owner, login_required
 from app.catalogue.models import Game
 from app.errors import ApiError, reject_unknown_fields, require_fields
 from app.extensions import db
@@ -54,6 +59,10 @@ def find_or_404(model, record_id, message):
     if record is None:
         raise ApiError(404, message, "id")
     return record
+
+
+def is_maintainer():
+    return g.user.role == "maintainer"
 
 
 def thread_list_item(thread):
@@ -106,6 +115,28 @@ def create_thread(game_id):
     return result, 201
 
 
+@bp.delete("/threads/<thread_id>")
+@login_required  # 401
+def delete_thread(thread_id):
+    thread_id = parse_id(thread_id)  # 400
+    thread = find_or_404(Thread, thread_id, "thread not found")  # 404
+
+    if not is_maintainer():  # a maintainer can delete any thread
+        check_owner(thread.user_id, "you can only delete your own threads")  # 403
+        # 409: an author can't wipe out other players' replies by deleting the thread
+        others_posted = db.session.scalar(
+            db.select(Post.id)
+            .where(Post.thread_id == thread.id, Post.user_id != thread.user_id)
+            .limit(1)
+        )
+        if others_posted:
+            raise ApiError(409, "thread has replies from other players; ask a maintainer to remove it")
+
+    db.session.delete(thread)  # its posts go too, through ON DELETE CASCADE (F13)
+    db.session.commit()
+    return "", 204
+
+
 # -------------------------------------------------------------------- posts
 
 @bp.get("/threads/<thread_id>/posts")
@@ -139,3 +170,38 @@ def create_post(thread_id):
     db.session.add(post)
     db.session.commit()
     return post.to_dict(), 201
+
+
+@bp.patch("/posts/<post_id>")
+@login_required  # 401
+def edit_post(post_id):
+    post_id = parse_id(post_id)  # 400
+
+    data = request.get_json()
+    reject_unknown_fields(data, ("body",))  # 400
+    require_fields(data, ("body",))  # 400
+    body = clean_text(data, "body", BODY_MAX)  # 400 / 422
+
+    post = find_or_404(Post, post_id, "post not found")  # 404
+    check_owner(post.user_id, "you can only edit your own posts")  # 403, maintainers included
+
+    post.body = body
+    # set it ourselves: if the text is unchanged, SQLAlchemy sends no UPDATE and onupdate never fires
+    post.updated_at = db.func.current_timestamp()
+    db.session.commit()
+    return post.to_dict(), 200
+
+
+@bp.delete("/posts/<post_id>")
+@login_required  # 401
+def delete_post(post_id):
+    post_id = parse_id(post_id)  # 400
+    post = find_or_404(Post, post_id, "post not found")  # 404
+
+    if not is_maintainer():  # a maintainer can delete any post
+        check_owner(post.user_id, "you can only delete your own posts")  # 403
+
+    # the thread and its other posts stay, even if this was the first post
+    db.session.delete(post)
+    db.session.commit()
+    return "", 204

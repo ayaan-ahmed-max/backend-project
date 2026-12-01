@@ -1,0 +1,32 @@
+meta {
+  name: Setup thread for maintainer delete
+  type: http
+  seq: 44
+}
+
+post {
+  url: {{baseUrl}}/games/3/threads
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "title": "Thread to moderate",
+    "body": "Started by user 7."
+  }
+}
+
+script:post-response {
+  bru.setVar("busyThreadId", res.body.id);
+}
+
+tests {
+  test("201: thread made", function () {
+    expect(res.status).to.equal(201);
+  });
+}

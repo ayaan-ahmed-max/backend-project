@@ -1,0 +1,26 @@
+meta {
+  name: Delete own post 204
+  type: http
+  seq: 37
+}
+
+delete {
+  url: {{baseUrl}}/posts/{{newPostId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+tests {
+  test("204: author deletes their own post", function () {
+    expect(res.status).to.equal(204);
+  });
+  test("the post is gone and thread 12 stays", async function () {
+    const r = await bru.sendRequest({ method: "GET", url: bru.interpolate("{{baseUrl}}/threads/12/posts?size=100") });
+    expect(r.status).to.equal(200);
+    expect(r.data.items.map((item) => item.id)).to.not.include(bru.getVar("newPostId"));
+  });
+}
