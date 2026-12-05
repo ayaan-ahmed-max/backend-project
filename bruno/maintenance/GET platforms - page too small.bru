@@ -1,0 +1,30 @@
+meta {
+  name: GET platforms - page too small
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/platforms?page=0
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "page must be 1 or more", "field": "page"}});
+  });
+}

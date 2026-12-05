@@ -1,0 +1,26 @@
+meta {
+  name: DELETE platforms - invalid platform ID
+  type: http
+  seq: 57
+}
+
+delete {
+  url: {{baseUrl}}/games/3/platforms/abc
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "platform_id must be an integer", "field": "platform_id"}});
+  });
+}
