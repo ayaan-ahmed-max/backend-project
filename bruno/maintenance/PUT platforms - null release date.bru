@@ -1,0 +1,30 @@
+meta {
+  name: PUT platforms - null release date
+  type: http
+  seq: 42
+}
+
+put {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"release_date": null}
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"game_id": 3, "platform_id": 2, "release_date": null});
+  });
+}
