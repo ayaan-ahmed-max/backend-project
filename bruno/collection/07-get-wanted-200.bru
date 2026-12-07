@@ -1,0 +1,18 @@
+meta {
+  name: GET wanted lists the game on page 1
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/users/7/collection?status=wanted&page=1
+  body: none
+  auth: none
+}
+
+tests {
+  test("GET wanted lists the game on page 1", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ items: [{ user_id: 7, game_id: 3, status: "wanted" }], page: 1, size: 20, total: 1 });
+  });
+}

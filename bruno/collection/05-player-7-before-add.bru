@@ -1,0 +1,18 @@
+meta {
+  name: Player 7 starts with an empty collection
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/users/7/collection
+  body: none
+  auth: none
+}
+
+tests {
+  test("Player 7 starts with an empty collection", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ items: [], page: 1, size: 20, total: 0 });
+  });
+}

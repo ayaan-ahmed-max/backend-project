@@ -28,6 +28,7 @@ from werkzeug.security import generate_password_hash
 
 from app import create_app
 from app.catalogue.models import Game, GameGenre, Genre
+from app.collection.models import CollectionEntry
 from app.extensions import db
 from app.forums.models import Post, Thread
 from app.maintenance.models import GamePlatform, Platform
@@ -178,8 +179,15 @@ def seed_maintenance():
 # --------------------------------------------------------- collection (Lee)
 
 def seed_collection():
-    """TODO Lee: add collection entries once your models are merged,
-    e.g. user 7 with game 3 as "playing" and game 5 as "wanted"."""
+    """Add demo entries outside the pairs used by the ordered Bruno run."""
+    for game_id, status, timestamp in (
+        (4, "owned", at("2026-11-17 10:30")),
+        (6, "played", at("2026-11-17 10:45")),
+    ):
+        db.session.add(CollectionEntry(
+            user_id=3, game_id=game_id, status=status,
+            added_at=timestamp, updated_at=timestamp,
+        ))
 
 
 # ----------------------------------------------------------- reviews (Zeeshan)

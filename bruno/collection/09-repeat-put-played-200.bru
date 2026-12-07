@@ -1,0 +1,28 @@
+meta {
+  name: Repeat PUT played returns the same entry
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/users/7/collection/3
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+body:json {
+  {
+    "status": "played"
+  }
+}
+
+tests {
+  test("Repeat PUT played returns the same entry", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ user_id: 7, game_id: 3, status: "played" });
+  });
+}

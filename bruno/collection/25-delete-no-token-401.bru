@@ -1,0 +1,20 @@
+meta {
+  name: DELETE without a token returns 401
+  type: http
+  seq: 25
+}
+
+delete {
+  url: {{baseUrl}}/users/7/collection/3
+  body: none
+  auth: none
+}
+
+tests {
+  test("DELETE without a token returns 401", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 401, message: "authentication required", field: null },
+    });
+  });
+}

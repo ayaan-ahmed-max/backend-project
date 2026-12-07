@@ -59,10 +59,10 @@ def update_collection_entry(user_id, game_id):
         raise ApiError(422, STATUS_ERROR, "status")
 
     if _find_by_id(Game, game_id) is None:
-        raise ApiError(404, "Game not found", "game_id")
+        raise ApiError(404, "game not found", "game_id")
     if _find_by_id(User, user_id) is None:
-        raise ApiError(404, "User not found", "id")
-    check_owner(user_id, "You can only change your own collection")
+        raise ApiError(404, "user not found", "id")
+    check_owner(user_id, "you can only change your own collection")
 
     # Use the unique pair to resolve concurrent creates in the database.
     add_entry = (
@@ -99,7 +99,7 @@ def list_collection(user_id):
     if status is not None and status not in STATUSES:
         raise ApiError(422, STATUS_ERROR, "status")
     if _find_by_id(User, user_id) is None:
-        raise ApiError(404, "User not found", "id")
+        raise ApiError(404, "user not found", "id")
 
     query = db.select(CollectionEntry).filter_by(user_id=user_id)
     if status is not None:
@@ -111,3 +111,36 @@ def list_collection(user_id):
         return {"items": [], "page": page, "size": size, "total": total}
 
     return paginate_query(request, query.order_by(CollectionEntry.id), _entry_data)
+
+
+@bp.delete("/users/<user_id>/collection/<game_id>")
+@login_required
+def delete_collection_entry(user_id, game_id):
+    """Remove one game from the owner's collection."""
+    # Validate the path IDs before querying SQLite.
+    user_id = _parse_id(user_id, "user_id")
+    game_id = _parse_id(game_id, "game_id")
+    if any(not -MAX_SQLITE_INTEGER - 1 <= value <= MAX_SQLITE_INTEGER
+           for value in (user_id, game_id)):
+        raise ApiError(404, "collection entry not found", "game_id")
+
+    # The D2 validation order checks entry existence before ownership.
+    pair = (CollectionEntry.user_id == user_id, CollectionEntry.game_id == game_id)
+    entry_id = db.session.scalar(db.select(CollectionEntry.id).where(*pair))
+    if entry_id is None:
+        raise ApiError(404, "collection entry not found", "game_id")
+    check_owner(user_id, "you can only change your own collection")
+
+    try:
+        # RETURNING lets a second, overlapping DELETE detect that the row is gone.
+        delete_entry = db.delete(CollectionEntry).where(*pair).returning(CollectionEntry.id)
+        deleted_id = db.session.execute(delete_entry).scalar_one_or_none()
+        if deleted_id is None:
+            db.session.rollback()
+            raise ApiError(404, "collection entry not found", "game_id")
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
+
+    return "", 204

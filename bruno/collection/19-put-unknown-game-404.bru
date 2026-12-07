@@ -1,0 +1,30 @@
+meta {
+  name: PUT with an unknown game returns 404
+  type: http
+  seq: 19
+}
+
+put {
+  url: {{baseUrl}}/users/7/collection/99999
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+body:json {
+  {
+    "status": "wanted"
+  }
+}
+
+tests {
+  test("PUT with an unknown game returns 404", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 404, message: "game not found", field: "game_id" },
+    });
+  });
+}
