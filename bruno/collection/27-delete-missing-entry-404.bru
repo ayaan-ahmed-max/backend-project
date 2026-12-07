@@ -1,0 +1,24 @@
+meta {
+  name: DELETE with a game absent from the collection returns 404
+  type: http
+  seq: 27
+}
+
+delete {
+  url: {{baseUrl}}/users/7/collection/5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+tests {
+  test("DELETE with a game absent from the collection returns 404", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 404, message: "collection entry not found", field: "game_id" },
+    });
+  });
+}

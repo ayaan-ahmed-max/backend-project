@@ -1,0 +1,28 @@
+meta {
+  name: Create player 2's owned entry
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/users/2/collection/3
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer2Token}}
+}
+
+body:json {
+  {
+    "status": "owned"
+  }
+}
+
+tests {
+  test("Create player 2's owned entry", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.deep.equal({ user_id: 2, game_id: 3, status: "owned" });
+  });
+}

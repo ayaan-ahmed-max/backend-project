@@ -1,0 +1,25 @@
+meta {
+  name: Capture player 2's collection before rejected writes
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/users/2/collection
+  body: none
+  auth: none
+}
+
+script:post-response {
+  // Store the full unfiltered response as the rejected-write baseline.
+  if (res.getStatus() === 200) {
+    bru.setVar("collectionPlayer2Baseline", JSON.stringify(res.getBody()));
+  }
+}
+
+tests {
+  test("Capture player 2's collection before rejected writes", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ items: [{ user_id: 2, game_id: 3, status: "owned" }], page: 1, size: 20, total: 1 });
+  });
+}

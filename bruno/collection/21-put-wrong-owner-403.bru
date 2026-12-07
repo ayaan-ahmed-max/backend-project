@@ -1,0 +1,30 @@
+meta {
+  name: Player 7 trying to change player 2's game returns 403
+  type: http
+  seq: 21
+}
+
+put {
+  url: {{baseUrl}}/users/2/collection/3
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+body:json {
+  {
+    "status": "wanted"
+  }
+}
+
+tests {
+  test("Player 7 trying to change player 2's game returns 403", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 403, message: "you can only change your own collection", field: null },
+    });
+  });
+}
