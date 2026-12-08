@@ -1,0 +1,33 @@
+meta {
+  name: Demo register a new player 201
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{reviewerUsername}}",
+    "email": "{{reviewerUsername}}@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+script:pre-request {
+  // a new name every run, so the demo works without reseeding
+  const name = "rev_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  bru.setVar("reviewerUsername", name);
+}
+
+tests {
+  test("201: a new player", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.username).to.equal(bru.getVar("reviewerUsername"));
+    expect(res.body.role).to.equal("player");
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: POST review rating 11 422
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "rating": 11
+  }
+}
+
+tests {
+  test("422: rating must be a whole number between 1 and 10", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "rating must be a whole number between 1 and 10", field: "rating" });
+  });
+}

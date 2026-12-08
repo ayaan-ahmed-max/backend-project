@@ -1,0 +1,18 @@
+meta {
+  name: GET reviews page not a number 400
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/games/3/reviews?page=abc
+  body: none
+  auth: none
+}
+
+tests {
+  test("400: page must be an integer", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "page must be an integer", field: "page" });
+  });
+}

@@ -1,0 +1,18 @@
+meta {
+  name: Demo GET rating after the review 200
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/games/3/rating
+  body: none
+  auth: none
+}
+
+tests {
+  test("200: (8 + 6 + 10) / 3 = 8.0", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.eql({ game_id: 3, average_rating: 8.0, review_count: 3 });
+  });
+}

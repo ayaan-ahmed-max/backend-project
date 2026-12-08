@@ -1,0 +1,22 @@
+meta {
+  name: DELETE review unknown review 404
+  type: http
+  seq: 38
+}
+
+delete {
+  url: {{baseUrl}}/reviews/99999
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  test("404: review not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "review not found", field: "id" });
+  });
+}

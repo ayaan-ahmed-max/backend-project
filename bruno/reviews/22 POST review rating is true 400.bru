@@ -1,0 +1,32 @@
+meta {
+  name: POST review rating is true 400
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "rating": true
+  }
+}
+
+tests {
+  test("400: rating must be a number", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "rating must be a number", field: "rating" });
+  });
+}
+
+docs {
+  Python treats True as 1, so the route rejects booleans on purpose.
+}

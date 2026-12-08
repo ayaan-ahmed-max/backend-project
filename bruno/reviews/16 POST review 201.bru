@@ -1,0 +1,38 @@
+meta {
+  name: POST review 201
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenReviewer}}
+}
+
+body:json {
+  {
+    "rating": 10,
+    "body": "Great story, slow start."
+  }
+}
+
+script:post-response {
+  bru.setVar("newReviewId", res.body.id);
+}
+
+tests {
+  test("201: the new review", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body).to.have.all.keys("id", "user_id", "game_id", "rating", "body", "created_at", "updated_at");
+    expect(res.body.game_id).to.equal(3);
+    expect(res.body.rating).to.equal(10);
+    expect(res.body.body).to.equal("Great story, slow start.");
+    expect(res.body.created_at).to.match(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+    expect(res.body.updated_at).to.equal(res.body.created_at);
+  });
+}

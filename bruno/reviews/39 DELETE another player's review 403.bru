@@ -1,0 +1,34 @@
+meta {
+  name: DELETE another player's review 403
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{baseUrl}}/reviews/15
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status, data: e.response?.data };
+    }
+  }
+  test("403: you can only change your own review", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "you can only change your own review", field: null });
+  });
+  test("review 15 is still there", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/games/3/reviews") });
+    expect(r.data.items.map((item) => item.id)).to.include(15);
+  });
+}

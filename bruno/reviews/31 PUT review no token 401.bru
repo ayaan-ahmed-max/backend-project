@@ -1,0 +1,24 @@
+meta {
+  name: PUT review no token 401
+  type: http
+  seq: 31
+}
+
+put {
+  url: {{baseUrl}}/reviews/12
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rating": 9
+  }
+}
+
+tests {
+  test("401: authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.eql({ code: 401, message: "authentication required", field: null });
+  });
+}

@@ -1,0 +1,42 @@
+meta {
+  name: PUT another player's review 403
+  type: http
+  seq: 36
+}
+
+put {
+  url: {{baseUrl}}/reviews/12
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "rating": 1
+  }
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status, data: e.response?.data };
+    }
+  }
+  test("403: you can only change your own review", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "you can only change your own review", field: null });
+  });
+  test("review 12 is unchanged", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/games/3/reviews") });
+    const review = r.data.items.find((item) => item.id === 12);
+    expect(review.rating).to.equal(8);
+    expect(review.body).to.equal("Great story, slow start.");
+  });
+}

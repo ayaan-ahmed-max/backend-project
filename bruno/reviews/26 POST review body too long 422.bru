@@ -1,0 +1,33 @@
+meta {
+  name: POST review body too long 422
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "rating": 8,
+    "body": "set in the pre-request script"
+  }
+}
+
+script:pre-request {
+  req.setBody({ rating: 8, body: "a".repeat(2001) });
+}
+
+tests {
+  test("422: body must be 2000 characters or fewer", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "body must be 2000 characters or fewer", field: "body" });
+  });
+}

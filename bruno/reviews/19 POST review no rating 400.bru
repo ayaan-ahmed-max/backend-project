@@ -1,0 +1,28 @@
+meta {
+  name: POST review no rating 400
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "body": "No score"
+  }
+}
+
+tests {
+  test("400: rating is required", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "rating is required", field: "rating" });
+  });
+}
