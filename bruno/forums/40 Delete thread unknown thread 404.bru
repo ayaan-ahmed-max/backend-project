@@ -1,0 +1,22 @@
+meta {
+  name: Delete thread unknown thread 404
+  type: http
+  seq: 40
+}
+
+delete {
+  url: {{baseUrl}}/threads/99999
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  test("404: thread not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "thread not found", field: "id" });
+  });
+}

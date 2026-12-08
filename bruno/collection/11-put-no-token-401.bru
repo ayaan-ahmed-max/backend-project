@@ -1,0 +1,26 @@
+meta {
+  name: PUT without a token returns 401
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/users/7/collection/3
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "wanted"
+  }
+}
+
+tests {
+  test("PUT without a token returns 401", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 401, message: "authentication required", field: null },
+    });
+  });
+}

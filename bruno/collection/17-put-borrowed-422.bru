@@ -1,0 +1,30 @@
+meta {
+  name: PUT with borrowed status returns 422
+  type: http
+  seq: 17
+}
+
+put {
+  url: {{baseUrl}}/users/7/collection/3
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+body:json {
+  {
+    "status": "borrowed"
+  }
+}
+
+tests {
+  test("PUT with borrowed status returns 422", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 422, message: "status must be owned, played or wanted", field: "status" },
+    });
+  });
+}

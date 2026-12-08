@@ -1,0 +1,22 @@
+meta {
+  name: Delete post unknown post 404
+  type: http
+  seq: 35
+}
+
+delete {
+  url: {{baseUrl}}/posts/99999
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+tests {
+  test("404: post not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "post not found", field: "id" });
+  });
+}

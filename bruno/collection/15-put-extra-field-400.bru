@@ -1,0 +1,31 @@
+meta {
+  name: PUT with an extra field returns 400
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/users/7/collection/3
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+body:json {
+  {
+    "status": "wanted",
+    "extra": true
+  }
+}
+
+tests {
+  test("PUT with an extra field returns 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 400, message: "unknown field: extra", field: "extra" },
+    });
+  });
+}

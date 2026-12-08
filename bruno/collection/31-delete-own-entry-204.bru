@@ -1,0 +1,22 @@
+meta {
+  name: DELETE own entry returns 204 with an empty body
+  type: http
+  seq: 31
+}
+
+delete {
+  url: {{baseUrl}}/users/7/collection/3
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+tests {
+  test("DELETE own entry returns 204 with an empty body", function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getBody() ?? "").to.equal("");
+  });
+}

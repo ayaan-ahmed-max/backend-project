@@ -1,0 +1,28 @@
+meta {
+  name: Edit post unknown post 404
+  type: http
+  seq: 30
+}
+
+patch {
+  url: {{baseUrl}}/posts/99999
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Shield of Chaos. The block and the dash save you."
+  }
+}
+
+tests {
+  test("404: post not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "post not found", field: "id" });
+  });
+}

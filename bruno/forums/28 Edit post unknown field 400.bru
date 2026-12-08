@@ -1,0 +1,29 @@
+meta {
+  name: Edit post unknown field 400
+  type: http
+  seq: 28
+}
+
+patch {
+  url: {{baseUrl}}/posts/41
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {
+    "body": "Edited",
+    "thread_id": 5
+  }
+}
+
+tests {
+  test("400: unknown field: thread_id", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "unknown field: thread_id", field: "thread_id" });
+  });
+}

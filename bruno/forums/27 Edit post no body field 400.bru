@@ -1,0 +1,26 @@
+meta {
+  name: Edit post no body field 400
+  type: http
+  seq: 27
+}
+
+patch {
+  url: {{baseUrl}}/posts/41
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token2}}
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("400: body is required", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "body is required", field: "body" });
+  });
+}

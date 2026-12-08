@@ -1,0 +1,25 @@
+meta {
+  name: Player 7 has exactly one played entry after repeat
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/users/7/collection
+  body: none
+  auth: none
+}
+
+script:post-response {
+  // Store the full unfiltered response as the rejected-write baseline.
+  if (res.getStatus() === 200) {
+    bru.setVar("collectionPlayer7Baseline", JSON.stringify(res.getBody()));
+  }
+}
+
+tests {
+  test("Player 7 has exactly one played entry after repeat", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ items: [{ user_id: 7, game_id: 3, status: "played" }], page: 1, size: 20, total: 1 });
+  });
+}

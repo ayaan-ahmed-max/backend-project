@@ -1,0 +1,42 @@
+meta {
+  name: Maintainer deletes thread with replies 204
+  type: http
+  seq: 46
+}
+
+delete {
+  url: {{baseUrl}}/threads/{{busyThreadId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token1}}
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status };
+    }
+  }
+  test("204: a maintainer can delete any thread", function () {
+    expect(res.status).to.equal(204);
+  });
+  test("the thread is gone", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/threads/{{busyThreadId}}/posts") });
+    expect(r.status).to.equal(404);
+  });
+  test("its posts went with it (ON DELETE CASCADE)", async function () {
+    const r = await statusOf({
+      method: "PATCH",
+      url: bru.interpolate("{{baseUrl}}/posts/{{busyReplyId}}"),
+      headers: { Authorization: "Bearer " + bru.getVar("token2") },
+      data: { body: "still here?" },
+    });
+    expect(r.status).to.equal(404);
+  });
+}

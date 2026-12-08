@@ -1,0 +1,24 @@
+meta {
+  name: Player 7 trying to delete player 2's game returns 403
+  type: http
+  seq: 29
+}
+
+delete {
+  url: {{baseUrl}}/users/2/collection/3
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{collectionPlayer7Token}}
+}
+
+tests {
+  test("Player 7 trying to delete player 2's game returns 403", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 403, message: "you can only change your own collection", field: null },
+    });
+  });
+}

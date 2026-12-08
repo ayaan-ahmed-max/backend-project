@@ -1,0 +1,20 @@
+meta {
+  name: GET for an unknown player returns 404
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/users/99999/collection
+  body: none
+  auth: none
+}
+
+tests {
+  test("GET for an unknown player returns 404", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.deep.equal({
+      error: { code: 404, message: "user not found", field: "id" },
+    });
+  });
+}

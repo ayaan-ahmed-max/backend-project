@@ -1,0 +1,24 @@
+meta {
+  name: Edit post no token 401
+  type: http
+  seq: 26
+}
+
+patch {
+  url: {{baseUrl}}/posts/41
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "body": "Shield of Chaos. The block and the dash save you."
+  }
+}
+
+tests {
+  test("401: authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.eql({ code: 401, message: "authentication required", field: null });
+  });
+}

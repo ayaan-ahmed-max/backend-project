@@ -1,0 +1,26 @@
+meta {
+  name: Delete own thread with replies 409
+  type: http
+  seq: 42
+}
+
+delete {
+  url: {{baseUrl}}/threads/12
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+tests {
+  test("409: thread has replies from other players; ask a maintainer to remove it", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.eql({ code: 409, message: "thread has replies from other players; ask a maintainer to remove it", field: null });
+  });
+}
+
+docs {
+  User 7 started thread 12, but user 2 replied (post 41), so only a maintainer can remove it.
+}
