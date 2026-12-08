@@ -18,6 +18,7 @@ Test accounts (every password is correct-horse-42):
 Key examples:
     genre 2 = RPG, genre 5 = Roguelike, platform 1 = PC, platform 4 = Switch
     game 3 = Hades (RPG + Roguelike, on PC and Switch, released 2020-09-17)
+    reviews on game 3: 12 by user 7 (8/10), 15 by user 2 (6/10), average 7.0; game 20 has none
     thread 12 = the only thread on Hades, started by user 7
     post 40 = its first post (user 7), post 41 = a reply (user 2)
 """
@@ -33,6 +34,7 @@ from app.extensions import db
 from app.forums.models import Post, Thread
 from app.maintenance.models import GamePlatform, Platform
 from app.users.models import User
+from app.reviews.models import Review
 
 PASSWORD = "correct-horse-42"  # the same for every seeded account, so testing is easy
 
@@ -192,9 +194,19 @@ def seed_collection():
 
 # ----------------------------------------------------------- reviews (Zeeshan)
 
+REVIEWS = [
+    # id, game id, author id, rating, body, created at (ids match Zeeshan's inventory examples)
+    (12, 3, 7, 8, "Great story, slow start.", "2026-11-17 13:00"),
+    (15, 3, 2, 6, None, "2026-11-17 13:05"),  # a rating with no text
+]  # game 20 has no reviews: its rating is null
+
+
 def seed_reviews():
-    """TODO Zeeshan: add reviews once your models are merged, e.g. review 12
-    by user 7 on game 3. Leave game 20 with no reviews (rating test)."""
+    for review_id, game_id, user_id, rating, body, created in REVIEWS:
+        db.session.add(Review(
+            id=review_id, game_id=game_id, user_id=user_id, rating=rating, body=body,
+            created_at=at(created), updated_at=at(created),
+        ))
 
 
 # ------------------------------------------------------------ social (Husray)

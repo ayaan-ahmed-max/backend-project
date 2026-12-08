@@ -1,0 +1,28 @@
+meta {
+  name: POST review unknown game 404
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/games/99999/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "rating": 8
+  }
+}
+
+tests {
+  test("404: game not found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "game not found", field: "id" });
+  });
+}

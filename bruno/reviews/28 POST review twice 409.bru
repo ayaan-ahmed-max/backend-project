@@ -1,0 +1,40 @@
+meta {
+  name: POST review twice 409
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenReviewer}}
+}
+
+body:json {
+  {
+    "rating": 5
+  }
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status, data: e.response?.data };
+    }
+  }
+  test("409: you have already reviewed this game", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.eql({ code: 409, message: "you have already reviewed this game", field: null });
+  });
+  test("the first review is unchanged", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/games/3/rating") });
+    expect(r.data).to.eql({ game_id: 3, average_rating: 8.0, review_count: 3 });
+  });
+}

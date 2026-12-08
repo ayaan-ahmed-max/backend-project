@@ -1,0 +1,29 @@
+meta {
+  name: Demo log in 200
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{reviewerUsername}}@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+script:post-response {
+  bru.setVar("tokenReviewer", res.body.access_token);
+}
+
+tests {
+  test("200 and a token", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.access_token).to.be.a("string");
+  });
+}

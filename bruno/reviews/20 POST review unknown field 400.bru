@@ -1,0 +1,29 @@
+meta {
+  name: POST review unknown field 400
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/games/3/reviews
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token7}}
+}
+
+body:json {
+  {
+    "rating": 8,
+    "extra": true
+  }
+}
+
+tests {
+  test("400: unknown field: extra", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "unknown field: extra", field: "extra" });
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: GET rating 200
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/games/3/rating
+  body: none
+  auth: none
+}
+
+tests {
+  test("200: average of reviews 12 (8) and 15 (6)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.eql({ game_id: 3, average_rating: 7.0, review_count: 2 });
+  });
+}
+
+docs {
+  Expects the seeded reviews only. The demo below deletes its own review at the end, so this still passes on a rerun.
+}

@@ -1,0 +1,18 @@
+meta {
+  name: GET reviews size 500 422
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/games/3/reviews?size=500
+  body: none
+  auth: none
+}
+
+tests {
+  test("422: size must be between 1 and 100", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "size must be between 1 and 100", field: "size" });
+  });
+}

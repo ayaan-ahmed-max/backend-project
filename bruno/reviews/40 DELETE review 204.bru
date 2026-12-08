@@ -1,0 +1,37 @@
+meta {
+  name: DELETE review 204
+  type: http
+  seq: 40
+}
+
+delete {
+  url: {{baseUrl}}/reviews/{{newReviewId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenReviewer}}
+}
+
+tests {
+  // bru.sendRequest throws on 4xx, so read the status from the error
+  async function statusOf(options) {
+    try {
+      return await bru.sendRequest(options);
+    } catch (e) {
+      return { status: e.status ?? e.response?.status, data: e.response?.data };
+    }
+  }
+  test("204: the author deletes their review", function () {
+    expect(res.status).to.equal(204);
+  });
+  test("the average and count update straight away", async function () {
+    const r = await statusOf({ method: "GET", url: bru.interpolate("{{baseUrl}}/games/3/rating") });
+    expect(r.data).to.eql({ game_id: 3, average_rating: 7.0, review_count: 2 });
+  });
+}
+
+docs {
+  Deletes the demo review, so the folder can be run again without reseeding.
+}
