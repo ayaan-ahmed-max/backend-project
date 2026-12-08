@@ -21,6 +21,7 @@ Key examples:
     reviews on game 3: 12 by user 7 (8/10), 15 by user 2 (6/10), average 7.0; game 20 has none
     thread 12 = the only thread on Hades, started by user 7
     post 40 = its first post (user 7), post 41 = a reply (user 2)
+    friends: 2+7 and 3+5 accepted; 4 -> 7 pending (user 7 can accept it)
 """
 
 from datetime import date, datetime
@@ -33,6 +34,7 @@ from app.collection.models import CollectionEntry
 from app.extensions import db
 from app.forums.models import Post, Thread
 from app.maintenance.models import GamePlatform, Platform
+from app.social.models import Friendship
 from app.users.models import User
 from app.reviews.models import Review
 
@@ -211,9 +213,20 @@ def seed_reviews():
 
 # ------------------------------------------------------------ social (Husray)
 
+FRIENDSHIPS = [
+    # lower user id, higher user id, sent by, status (the model stores each pair once, lower id first)
+    (2, 7, 7, "accepted"),
+    (3, 5, 5, "accepted"),
+    (4, 7, 4, "pending"),  # user 7 has a request waiting to accept
+]  # user 6 stays unconnected: a stranger to everyone
+
+
 def seed_social():
-    """TODO Husray: add friendships and follows once your models are merged,
-    e.g. users 7 and 2 as accepted friends. Keep user 6 unconnected."""
+    for low_id, high_id, sent_by, status in FRIENDSHIPS:
+        db.session.add(Friendship(
+            user_low_id=low_id, user_high_id=high_id, requested_by=sent_by,
+            status=status, created_at=at("2026-11-17 10:40"),
+        ))
 
 
 # ------------------------------------------------------------- forums (Victor)
@@ -270,8 +283,8 @@ def main():
         db.session.commit()  # one transaction: either all the seed is saved or none of it
         tables = sorted(db.metadata.tables)
         print(f"Database ready at {db.engine.url}: {len(tables)} tables {tables}")
-        for model in (User, Genre, Game, Platform, GamePlatform, Thread, Post):
-            print(f"  {model.__tablename__:<15} {db.session.query(model).count()} rows")
+        for model in (User, Genre, Game, Platform, GamePlatform, CollectionEntry, Review, Friendship, Thread, Post):
+            print(f"  {model.__tablename__:<18} {db.session.query(model).count()} rows")
 
 
 if __name__ == "__main__":

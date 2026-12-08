@@ -91,7 +91,7 @@ All seven tasks are committed scope. Each one is a vertical slice: the owner des
 | Collection status | Single enum (owned / played / wanted) or separate flags | Single enum. It matches the stakeholder wording ("change the status"), and changing status updates the one row. | |
 | Rating scale | 1 to 5, or 1 to 10 integers | 1 to 10 integers, enforced at the API (422) and with a CHECK in the DB | |
 | Friend model | Mutual friends only, follows only, or both | Both: mutual friend requests plus one-way follows (the topic asks for both) | |
-| Auth | Session or token; hashing library | Token auth; passwords hashed with bcrypt or argon2, never stored in plain text | |
+| Auth | Session or token; hashing library | Token auth; passwords hashed with Werkzeug's scrypt (`generate_password_hash`), never stored in plain text | |
 | Pagination | Page size | Default 20, maximum 100 | |
 | Unknown filter value (e.g. a genre that doesn't exist) | 200 with an empty list, or 400 | 200 with an empty list for filters; 404 for an unknown id in the path | |
 | Delete policy for games | CASCADE, RESTRICT or soft delete | ON DELETE RESTRICT. Maintainers correct entries with PATCH. | |
