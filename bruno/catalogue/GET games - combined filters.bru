@@ -1,0 +1,28 @@
+meta {
+  name: GET games - combined filters
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/games?title=hades&genre=2&platform=4
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Filters combine to one match", function() {
+    const body = res.getBody();
+    expect(body.total).to.equal(1);
+    expect(body.items[0].id).to.equal(3);
+  });
+}

@@ -1,0 +1,26 @@
+meta {
+  name: GET games - page zero
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/games?page=0
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Error response is correct", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "page must be 1 or more", "field": "page"}});
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: GET games - no matches
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/games?title=zzzz
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Empty list, not an error", function() {
+    const body = res.getBody();
+    expect(body.items).to.deep.equal([]);
+    expect(body.total).to.equal(0);
+  });
+}
