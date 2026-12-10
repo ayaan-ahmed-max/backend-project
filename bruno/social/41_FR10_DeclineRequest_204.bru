@@ -1,0 +1,21 @@
+meta {
+  name: FR10_DeclineRequest_204
+  type: http
+  seq: 41
+}
+
+delete {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+tests {
+  test("FR10_DeclineRequest_204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

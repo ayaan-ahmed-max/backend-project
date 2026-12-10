@@ -68,7 +68,6 @@ def client(app):
 def request_as(app, monkeypatch):
     """Exercise real social views with an explicitly chosen test identity.
 
-    The supplied app's login_required is a placeholder that always sets user 1.
     Unwrap only the two social write views in this test app so the route's
     authorisation, validation, errors and database behaviour can be tested for
     different users.  This fixture does NOT test Bearer/JWT authentication.

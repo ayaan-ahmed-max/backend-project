@@ -1,0 +1,22 @@
+meta {
+  name: FR10_DeclineBySender_403
+  type: http
+  seq: 40
+}
+
+delete {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+tests {
+  test("FR10_DeclineBySender_403", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody()).to.deep.equal({"error": {"code": 403, "message": "only the recipient may decline this request", "field": null}});
+  });
+}

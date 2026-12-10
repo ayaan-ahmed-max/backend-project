@@ -1,0 +1,22 @@
+meta {
+  name: FR10_DeclineAccepted_409
+  type: http
+  seq: 36
+}
+
+delete {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+tests {
+  test("FR10_DeclineAccepted_409", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody()).to.deep.equal({"error": {"code": 409, "message": "friend request is not pending", "field": "id"}});
+  });
+}
