@@ -62,3 +62,33 @@ def get_game(game_id):
     data["average_rating"] = None  # TODO: needs the reviews model
 
     return data
+
+@bp.get("/games")
+def list_games():
+    query = select(Game)
+
+    title = request.args.get("title")
+    if title:
+        query = query.where(Game.title.ilike(f"%{title}%"))
+
+    try:
+        genre_id_raw = request.args.get("genre")
+        if genre_id_raw is not None:
+            genre_id = int(genre_id_raw)
+            query = query.where(Game.id.in_(
+                        select(GameGenre.game_id).join(Genre).where(Genre.id == genre_id)
+                    ))
+    except (ValueError, TypeError):
+        raise ApiError(400, "genre must be an integer", "genre")
+
+    try:
+        platform_id_raw = request.args.get("platform")
+        if platform_id_raw is not None:
+            platform_id = int(platform_id_raw)
+            query = query.where(Game.id.in_(
+                    select(GamePlatform.game_id).join(Platform).where(Platform.id == platform_id)
+                ))
+    except (ValueError, TypeError):
+        raise ApiError(400, "platform must be an integer", "platform")
+
+    return paginate_query(request, query.order_by(Game.id), Game.to_summary_dict)
