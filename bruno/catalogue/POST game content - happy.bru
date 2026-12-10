@@ -1,0 +1,48 @@
+meta {
+  name: POST game content - happy
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/games/3/content
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{catalogueToken7}}
+}
+
+body:json {
+  {
+    "type": "guide",
+    "title": "Beating Meg on your first run",
+    "body": "Dash through her cast, then attack from behind."
+  }
+}
+
+script:post-response {
+  bru.setVar("catalogueNewContentId", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Created content returned", function() {
+    const body = res.getBody();
+    expect(body.game_id).to.equal(3);
+    expect(body.user_id).to.equal(7);
+    expect(body.username).to.equal("pixelknight");
+    expect(body.type).to.equal("guide");
+    expect(body.url).to.equal(null);
+    expect(body.created_at).to.be.a("string");
+  });
+}
