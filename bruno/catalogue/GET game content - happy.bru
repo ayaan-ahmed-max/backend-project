@@ -1,0 +1,30 @@
+meta {
+  name: GET game content - happy
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/games/3/content
+  body: none
+  auth: none
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Seeded content in order", function() {
+    const body = res.getBody();
+    expect(body.total).to.be.at.least(2);
+    expect(body.items[0].id).to.equal(12);
+    expect(body.items[0].username).to.equal("pixelknight");
+    expect(body.items[1].id).to.equal(13);
+  });
+}

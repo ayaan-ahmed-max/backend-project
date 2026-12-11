@@ -1,0 +1,30 @@
+meta {
+  name: DELETE content - author
+  type: http
+  seq: 30
+}
+
+delete {
+  url: {{baseUrl}}/content/{{catalogueNewContentId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{catalogueToken7}}
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+
+  test("No body", function() {
+    expect(res.getBody()).to.be.oneOf(["", null, undefined]);
+  });
+}

@@ -29,7 +29,7 @@ from datetime import date, datetime
 from werkzeug.security import generate_password_hash
 
 from app import create_app
-from app.catalogue.models import Game, GameGenre, Genre
+from app.catalogue.models import Game, GameGenre, Genre, UserContent
 from app.collection.models import CollectionEntry
 from app.extensions import db
 from app.forums.models import Post, Thread
@@ -122,6 +122,12 @@ GAMES = [
      None),  # no genres, platforms or optional fields: for edge-case tests
 ]
 
+CONTENT = [
+    # id, game id, author id, type, title, body, url, created at
+    (12, 3, 7, "guide", "Beating Meg on your first run", "Dash through her cast, then attack from behind.", None, "2026-11-17 11:00"),
+    (13, 3, 2, "video", "Full Tartarus clear", None, "https://www.youtube.com/watch?v=example", "2026-11-17 11:30"),
+]
+
 
 def seed_catalogue():
     for genre_id, name in GENRES.items():
@@ -138,6 +144,13 @@ def seed_catalogue():
         for genre_id in genre_ids:
             db.session.add(GameGenre(game_id=game_id, genre_id=genre_id))
 
+def seed_content():
+    for content_id, game_id, user_id, type_, title, body, url, created in CONTENT:
+        db.session.add(UserContent(
+            id=content_id, game_id=game_id, user_id=user_id,
+            type=type_, title=title, body=body, url=url,
+            created_at=at(created),
+        ))
 
 # ------------------------------------------------------ maintenance (Haarisah)
 
@@ -269,7 +282,7 @@ def seed():
     """Insert parents before children: users and games come before anything
     that points at them. flush() writes each step so the next can use it."""
     for step in (seed_users, seed_catalogue, seed_maintenance,
-                 seed_collection, seed_reviews, seed_social, seed_forums):
+                 seed_collection, seed_reviews, seed_social, seed_forums, seed_content):
         step()
         db.session.flush()
 
@@ -283,7 +296,7 @@ def main():
         db.session.commit()  # one transaction: either all the seed is saved or none of it
         tables = sorted(db.metadata.tables)
         print(f"Database ready at {db.engine.url}: {len(tables)} tables {tables}")
-        for model in (User, Genre, Game, Platform, GamePlatform, CollectionEntry, Review, Friendship, Thread, Post):
+        for model in (User, Genre, Game, Platform, GamePlatform, CollectionEntry, Review, Friendship, Thread, Post, UserContent):
             print(f"  {model.__tablename__:<18} {db.session.query(model).count()} rows")
 
 
