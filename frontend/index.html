@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse games</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="api.js"></script>
+  <script defer src="session.js"></script>
+  <script defer src="catalogue.js"></script>
+  <script defer src="browse.js"></script>
+</head>
+<body>
+  <main class="page">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a id="browse-sign-in" href="login.html" data-guest>Sign in</a>
+      <a href="register.html" data-guest>Register</a>
+      <a href="collection.html" data-member hidden>My Collection</a>
+      <button id="browse-sign-out" class="action" type="button" data-member hidden>Sign out</button>
+    </nav>
+    <section id="browse" aria-labelledby="browse-title">
+      <h1 id="browse-title" tabindex="-1">Browse games</h1>
+      <p id="catalogue-mode" class="status" role="status"></p>
+      <a id="browse-live-test" class="action" href="index.html?testGameId=3" hidden>Open a live test game</a>
+      <form id="browse-filters" class="filters" hidden>
+        <label>
+          Title
+          <input name="title" type="search">
+        </label>
+        <label>
+          Genre
+          <select name="genre" disabled><option value="">All genres</option></select>
+        </label>
+        <label>
+          Platform
+          <select name="platform" disabled><option value="">All platforms</option></select>
+        </label>
+        <button class="action" type="submit">Search</button>
+      </form>
+      <p id="browse-filter-status" class="status" role="status"></p>
+      <p id="browse-status" class="status" role="status"></p>
+      <button id="browse-retry" class="action" type="button" hidden>Try again</button>
+      <ul id="game-shelf" class="shelf" aria-label="Games" hidden></ul>
+      <nav id="browse-pages" class="pagination" aria-label="Catalogue pages" hidden>
+        <button id="browse-previous" class="action" type="button">Previous</button>
+        <span id="browse-page"></span>
+        <button id="browse-next" class="action" type="button">Next</button>
+      </nav>
+      <noscript><p>Enable JavaScript to browse games.</p></noscript>
+    </section>
+
+    <section id="game-details" aria-labelledby="game-title" hidden>
+      <button id="back-to-browse" class="action back" type="button">
+        <span aria-hidden="true">&larr;</span> Back to browse
+      </button>
+
+      <div class="detail-layout">
+        <div class="open-case" role="img" aria-label="An open game case with a disc inside">
+          <div class="case-lid">
+            <div class="case-face case-interior"></div>
+            <div class="case-face case-front case-cover">
+              <div class="case-title-band"><span id="case-title" class="case-title"></span></div>
+              <div class="cover-placeholder"></div>
+            </div>
+          </div>
+          <div class="case-tray"><div class="disc"></div></div>
+        </div>
+
+        <div class="game-information">
+          <header>
+            <h1 id="game-title" tabindex="-1"></h1>
+            <p id="game-genre" class="detail-genre"></p>
+          </header>
+          <p id="game-studio" class="studio" hidden></p>
+          <p id="game-description" class="description" hidden></p>
+          <section id="game-platforms" class="platforms" aria-labelledby="platforms-title" hidden>
+            <h2 id="platforms-title">Platforms</h2>
+            <ul id="platform-list"></ul>
+          </section>
+          <p id="detail-status" class="status" role="status"></p>
+          <button id="detail-retry" class="action" type="button" hidden>Try again</button>
+          <p id="save-sign-in" class="status" hidden>
+            <a class="action" href="login.html">Sign in to save this game</a>
+          </p>
+          <form id="save-game" class="filters" method="post" hidden>
+            <label>
+              Collection status
+              <select name="status" required>
+                <option value="" disabled selected>Choose a status</option>
+                <option value="owned">Owned</option>
+                <option value="played">Played</option>
+                <option value="wanted">Wanted</option>
+              </select>
+            </label>
+            <button class="action primary-action" type="submit">Save to My Collection</button>
+          </form>
+          <p id="save-status" class="status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="game-card-template">
+    <li>
+      <button class="game-card" type="button">
+        <span class="case-cover">
+          <span class="case-title-band"><strong class="case-title"></strong></span>
+          <span class="cover-placeholder" aria-hidden="true"></span>
+        </span>
+        <span class="card-genre"></span>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

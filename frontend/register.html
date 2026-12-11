@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="api.js"></script>
+  <script defer src="register.js"></script>
+</head>
+<body>
+  <main class="page">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a href="index.html">Browse games</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    <section class="auth-panel" aria-labelledby="register-title">
+      <h1 id="register-title">Register</h1>
+      <form id="register-form" class="auth-form" method="post" novalidate>
+        <div>
+          <label for="register-username">Username</label>
+          <input id="register-username" name="username" type="text" autocomplete="username" aria-describedby="username-error" required>
+          <p id="username-error" class="field-error"></p>
+        </div>
+        <div>
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" aria-describedby="email-error" required>
+          <p id="email-error" class="field-error"></p>
+        </div>
+        <div>
+          <label for="register-password">Password</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-error" required>
+          <p id="password-hint" class="field-hint">At least 8 characters</p>
+          <p id="password-error" class="field-error"></p>
+        </div>
+        <p id="register-status" class="form-status" role="status"></p>
+        <button class="action primary-action" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

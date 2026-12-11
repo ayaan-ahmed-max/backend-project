@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="api.js"></script>
+  <script defer src="session.js"></script>
+  <script defer src="login.js"></script>
+</head>
+<body>
+  <main class="page">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a href="index.html">Browse games</a>
+      <a href="register.html">Register</a>
+    </nav>
+    <section class="auth-panel" aria-labelledby="login-title">
+      <h1 id="login-title">Sign in</h1>
+      <p id="login-status" class="status" role="status"></p>
+      <form id="login-form" class="auth-form" method="post" novalidate>
+        <div>
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="action primary-action" type="submit">Sign in</button>
+      </form>
+      <div id="signed-in" class="page-actions" hidden>
+        <a class="action primary-action" href="collection.html">My Collection</a>
+        <a class="action" href="index.html">Browse games</a>
+        <button id="login-sign-out" class="action" type="button">Sign out</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

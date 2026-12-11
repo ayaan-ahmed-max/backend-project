@@ -17,3 +17,12 @@ try_*.py
 # Flask instance folder (holds the SQLite database)
 instance/
 .DS_Store
+
+# Local frontend planning files
+/concepts_brief.md
+/work/egm-frontend-concept-input.md
+/work/game-shelf.html
+design_draft.md
+
+# Local Markdown design files
+/design_docs/**/*.md
