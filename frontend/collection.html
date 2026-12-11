@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Collection</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="api.js"></script>
+  <script defer src="session.js"></script>
+  <script defer src="catalogue.js"></script>
+  <script defer src="collection.js"></script>
+</head>
+<body>
+  <main class="page">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a href="index.html">Browse games</a>
+      <button id="collection-sign-out" class="action" type="button">Sign out</button>
+    </nav>
+    <h1 id="collection-title" tabindex="-1">My Collection</h1>
+    <div class="filters">
+      <label for="collection-filter">
+        Status
+        <select id="collection-filter">
+          <option value="">All</option>
+          <option value="owned">Owned</option>
+          <option value="played">Played</option>
+          <option value="wanted">Wanted</option>
+        </select>
+      </label>
+    </div>
+    <p id="collection-status" class="status" role="status"></p>
+    <p id="collection-feedback" class="status" role="status"></p>
+    <button id="collection-retry" class="action" type="button" hidden>Try again</button>
+    <ul id="collection-shelf" class="shelf" aria-label="Games in your collection" hidden></ul>
+    <nav id="collection-pages" class="pagination" aria-label="Collection pages" hidden>
+      <button id="collection-previous" class="action" type="button">Previous</button>
+      <span id="collection-page"></span>
+      <button id="collection-next" class="action" type="button">Next</button>
+    </nav>
+  </main>
+
+  <template id="collection-card-template">
+    <li class="collection-item">
+      <div class="game-card collection-card">
+        <div class="case-cover">
+          <div class="case-title-band"><strong class="case-title"></strong></div>
+          <div class="cover-placeholder" aria-hidden="true"></div>
+        </div>
+        <p class="card-genre"></p>
+      </div>
+      <form class="collection-actions" method="post">
+        <label>
+          Status
+          <select name="status" required>
+            <option value="owned">Owned</option>
+            <option value="played">Played</option>
+            <option value="wanted">Wanted</option>
+          </select>
+        </label>
+        <div class="page-actions">
+          <button class="action primary-action" type="submit">Save</button>
+          <button class="action" type="button" data-remove>Remove</button>
+        </div>
+      </form>
+    </li>
+  </template>
+</body>
+</html>
