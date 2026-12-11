@@ -1,0 +1,26 @@
+meta {
+  name: DELETE platforms - remove null date association
+  type: http
+  seq: 62
+}
+
+delete {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.be.oneOf(["", null, undefined]);
+  });
+}

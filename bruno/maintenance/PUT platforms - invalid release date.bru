@@ -1,0 +1,30 @@
+meta {
+  name: PUT platforms - invalid release date
+  type: http
+  seq: 49
+}
+
+put {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"release_date": "not-a-date"}
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 422, "message": "release_date must use YYYY-MM-DD format", "field": "release_date"}});
+  });
+}

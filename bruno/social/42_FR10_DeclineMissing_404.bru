@@ -1,0 +1,22 @@
+meta {
+  name: FR10_DeclineMissing_404
+  type: http
+  seq: 42
+}
+
+delete {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialRecipientToken}}
+}
+
+tests {
+  test("FR10_DeclineMissing_404", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.deep.equal({"error": {"code": 404, "message": "friend request not found", "field": "id"}});
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: GET games - happy
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/games
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Paged list of game summaries", function() {
+    const body = res.getBody();
+    expect(body.items).to.be.an("array");
+    expect(body.page).to.equal(1);
+    expect(body.size).to.equal(20);
+    expect(body.total).to.be.above(0);
+    expect(Object.keys(body.items[0])).to.deep.equal(["id", "title", "developer", "publisher"]);
+  });
+}

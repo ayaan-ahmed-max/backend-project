@@ -1,0 +1,30 @@
+meta {
+  name: DELETE platforms - player token
+  type: http
+  seq: 55
+}
+
+delete {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 403", function() {
+    expect(res.getStatus()).to.equal(403);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 403, "message": "maintainer access required", "field": null}});
+  });
+}

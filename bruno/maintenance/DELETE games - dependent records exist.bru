@@ -1,0 +1,26 @@
+meta {
+  name: DELETE games - dependent records exist
+  type: http
+  seq: 38
+}
+
+delete {
+  url: {{baseUrl}}/games/3
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 409", function() {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 409, "message": "game cannot be deleted while dependent records exist", "field": "id"}});
+  });
+}

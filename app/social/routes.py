@@ -1,11 +1,7 @@
-"""Hussain Mansour: send requests, accept requests and list accepted friends.
-
-Authentication is provided by app.auth; its placeholder must be replaced by the
-shared auth owner before protected endpoints can be used with real accounts.
-"""
+"""Friend requests and accepted friendships."""
 
 from flask import Blueprint, g, request
-from sqlalchemy import and_, or_, update
+from sqlalchemy import and_, delete, or_, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.auth import check_owner, login_required
@@ -93,6 +89,12 @@ def send_friend_request():
     return friendship.to_dict(), 201
 
 
+def _recipient_id(friendship):
+    if friendship.requested_by == friendship.user_low_id:
+        return friendship.user_high_id
+    return friendship.user_low_id
+
+
 @bp.patch("/friends/requests/<request_id>")
 @login_required
 def accept_friend_request(request_id):
@@ -106,7 +108,7 @@ def accept_friend_request(request_id):
     if not isinstance(data["action"], str):
         raise ApiError(400, "action must be a string", "action")
 
-    # 422: preserve the D2 wording. The DELETE decline endpoint is later scope.
+    # Declining uses DELETE on this resource.
     if data["action"] != "accept":
         raise ApiError(422, "action must be accept; use DELETE to decline", "action")
 
@@ -115,13 +117,8 @@ def accept_friend_request(request_id):
     if friendship is None:
         raise ApiError(404, "friend request not found", "id")
 
-    recipient_id = (
-        friendship.user_high_id
-        if friendship.requested_by == friendship.user_low_id
-        else friendship.user_low_id
-    )
     # 403: the shared owner check rejects the sender and unrelated users alike.
-    check_owner(recipient_id, "only the recipient may accept this request")
+    check_owner(_recipient_id(friendship), "only the recipient may accept this request")
 
     # 409: an already accepted friendship cannot be accepted again.
     if friendship.status != "pending":
@@ -187,3 +184,51 @@ def list_friends(user_id):
     return paginate_query(
         request, query, lambda user: {"id": user.id, "username": user.username}
     ), 200
+
+def _delete_friendship(criteria, missing):
+    """Delete only a row that still meets the route's state and ownership checks."""
+    try:
+        result = db.session.execute(delete(Friendship).where(*criteria))
+        if result.rowcount != 1:
+            db.session.rollback()
+            raise missing
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
+    return "", 204
+
+
+@bp.delete("/friends/requests/<request_id>")
+@login_required
+def decline_friend_request(request_id):
+    friendship = _find_by_id(Friendship, _parse_id(request_id))
+    if friendship is None:
+        raise ApiError(404, "friend request not found", "id")
+    check_owner(_recipient_id(friendship), "only the recipient may decline this request")
+    conflict = ApiError(409, "friend request is not pending", "id")
+    if friendship.status != "pending":
+        raise conflict
+    return _delete_friendship((
+        Friendship.id == friendship.id,
+        Friendship.user_low_id == friendship.user_low_id,
+        Friendship.user_high_id == friendship.user_high_id,
+        Friendship.requested_by == friendship.requested_by,
+        Friendship.status == "pending",
+    ), conflict)
+
+
+@bp.delete("/friends/<user_id>")
+@login_required
+def remove_friend(user_id):
+    user_id = _parse_id(user_id)
+    if user_id == g.user.id:
+        raise ApiError(422, "cannot remove yourself as a friend", "user_id")
+    if _find_by_id(User, user_id) is None:
+        raise ApiError(404, "user not found", "user_id")
+    low, high = sorted((g.user.id, user_id))
+    return _delete_friendship((
+        Friendship.user_low_id == low,
+        Friendship.user_high_id == high,
+        Friendship.status == "accepted",
+    ), ApiError(404, "friendship not found", "user_id"))

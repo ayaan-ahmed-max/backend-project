@@ -1,0 +1,26 @@
+meta {
+  name: DELETE platforms - association not found
+  type: http
+  seq: 60
+}
+
+delete {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 404, "message": "game-platform association not found", "field": "platform_id"}});
+  });
+}

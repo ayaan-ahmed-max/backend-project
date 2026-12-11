@@ -1,0 +1,18 @@
+meta {
+  name: FR10_DeclineNoToken_401
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{baseUrl}}/friends/requests/{{socialRequestId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("FR10_DeclineNoToken_401", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.deep.equal({"error": {"code": 401, "message": "authentication required", "field": null}});
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: GET games - title case insensitive
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/games?title=HAD
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Partial, case-insensitive title match", function() {
+    const items = res.getBody().items;
+    expect(items.length).to.be.above(0);
+    items.forEach(function(g) {
+      expect(g.title.toLowerCase()).to.include("had");
+    });
+  });
+}

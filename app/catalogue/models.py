@@ -34,6 +34,14 @@ class Game(db.Model):
             "publisher": self.publisher,
         }
 
+    def to_summary_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "developer": self.developer,
+            "publisher": self.publisher,
+        }
+
 class Genre(db.Model):
     __tablename__ = "genres"
 
