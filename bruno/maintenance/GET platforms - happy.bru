@@ -1,0 +1,26 @@
+meta {
+  name: GET platforms - happy
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/platforms
+  body: none
+  auth: none
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"items": [{"id": 1, "name": "PC"}, {"id": 2, "name": "PlayStation 5"}, {"id": 3, "name": "Xbox Series X|S"}, {"id": 4, "name": "Switch"}, {"id": 5, "name": "Mobile"}], "page": 1, "size": 20, "total": 5});
+  });
+}

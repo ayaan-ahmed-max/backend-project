@@ -1,0 +1,31 @@
+meta {
+  name: GET history - pagination
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/games/3/history?page=2&size=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  page: 2
+  size: 1
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"items": [], "page": 2, "size": 1, "total": 1});
+  });
+}

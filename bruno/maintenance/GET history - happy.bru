@@ -1,0 +1,40 @@
+meta {
+  name: GET history - happy
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/games/3/history
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Correct response body", function() {
+    const body = res.getBody();
+    expect(body.page).to.equal(1);
+    expect(body.size).to.equal(20);
+    expect(body.total).to.equal(1);
+    expect(body.items).to.have.lengthOf(1);
+    const change = body.items[0];
+    expect(change.id).to.be.a("number");
+    expect(change.game_id).to.equal(3);
+    expect(change.maintainer_id).to.equal(1);
+    expect(change.field).to.equal("title");
+    expect(change.old_value).to.equal("Hades");
+    expect(change.new_value).to.equal("Updated Example Game");
+    expect(change.changed_at).to.be.a("string");
+    expect(change.changed_at.endsWith("Z")).to.equal(true);
+    expect(Number.isNaN(Date.parse(change.changed_at))).to.equal(false);
+  });
+}

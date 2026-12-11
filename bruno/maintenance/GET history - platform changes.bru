@@ -1,0 +1,57 @@
+meta {
+  name: GET history - platform changes
+  type: http
+  seq: 63
+}
+
+get {
+  url: {{baseUrl}}/games/3/history
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Exactly six platform changes recorded", function() {
+    const changes = res.getBody().items.filter(
+      item => item.field === "platform 2"
+    );
+    expect(changes.length).to.equal(6);
+  });
+
+  test("Platform history values and order are correct", function() {
+    const changes = res.getBody().items.filter(
+      item => item.field === "platform 2"
+    );
+    const actual = changes.map(
+      item => [item.old_value, item.new_value]
+    );
+    expect(actual).to.deep.equal([
+      ["not linked", "linked, 2021-08-13"],
+      ["linked, 2021-08-13", "linked, 2025-03-15"],
+      ["linked, 2025-03-15", "linked, no date"],
+      ["linked, no date", "not linked"],
+      ["not linked", "linked, no date"],
+      ["linked, no date", "not linked"]
+    ]);
+  });
+
+  test("Correct game and maintainer recorded", function() {
+    const changes = res.getBody().items.filter(
+      item => item.field === "platform 2"
+    );
+    expect(changes.length).to.equal(6);
+    changes.forEach(item => {
+      expect(item.game_id).to.equal(3);
+      expect(item.maintainer_id).to.equal(1);
+    });
+  });
+}

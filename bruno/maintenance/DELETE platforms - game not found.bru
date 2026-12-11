@@ -1,0 +1,26 @@
+meta {
+  name: DELETE platforms - game not found
+  type: http
+  seq: 58
+}
+
+delete {
+  url: {{baseUrl}}/games/99999/platforms/2
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 404, "message": "game not found", "field": "id"}});
+  });
+}
