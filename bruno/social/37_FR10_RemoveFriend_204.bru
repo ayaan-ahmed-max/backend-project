@@ -1,0 +1,21 @@
+meta {
+  name: FR10_RemoveFriend_204
+  type: http
+  seq: 37
+}
+
+delete {
+  url: {{baseUrl}}/friends/{{socialRecipientId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{socialSenderToken}}
+}
+
+tests {
+  test("FR10_RemoveFriend_204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

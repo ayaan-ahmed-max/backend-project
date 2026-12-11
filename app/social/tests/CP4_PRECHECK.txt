@@ -1,0 +1,26 @@
+CP4 pre-freeze test run | Thursday 10 December 2026
+Base: ae0f4ae2a4e009d4d1f7da128def9701b0851311 plus this friendship change.
+Run again on the merged freeze revision for the Friday CP4 report.
+
+Python: python -m pytest -q from the repository root
+142 passed, 0 failed. Includes 15 new decline and unfriend test cases
+using the shared bearer-token authentication, including unauthenticated
+requests, permissions, row state, repeat deletion and unaffected rows.
+
+Bruno CLI 4.4.0: bru run --env local from bruno/
+Fresh disposable SQLite database initialized with python seed.py, one API
+server, one full collection run. 181 requests executed: 180 passed and
+1 failed. Named tests: 227 of 228 passed. The social folder passed all
+42 requests and all 44 named tests.
+
+The maintenance request 'PATCH games - happy' changes game 3's title to
+'Updated Example Game'. Later, reviews/15 Demo GET game 200 receives HTTP
+200 but expects the original title 'Hades'. Use a dedicated game for the
+maintenance update or restore its original title before the reviews demo.
+
+Seed verification: the fresh database includes (2, 7, accepted) and
+no friendships for user 6. The existing seed_social() already supplies
+these records. The November TEST_RESULTS.txt records an earlier revision.
+
+Scope: decline a pending request and remove an accepted friendship.
+Follow/unfollow and the activity feed are deferred for the freeze decision.

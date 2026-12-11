@@ -1,11 +1,4 @@
-"""Unmodified production authentication integration gate.
-
-These tests intentionally DO NOT use request_as, xfail or skip. They expose the
-current shared-auth blocker: login_required in the supplied source assigns user
-1 without checking a Bearer token. Run this file separately from the isolated
-social tests; it must pass after the shared auth implementation is merged.
-
-"""
+"""Verify protected social routes with the shared token authentication."""
 
 import pytest
 
