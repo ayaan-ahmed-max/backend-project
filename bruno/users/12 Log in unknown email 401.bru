@@ -1,0 +1,25 @@
+meta {
+  name: 12 Log in unknown email 401
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "nobody_here@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("401: same message as a wrong password", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.eql({ code: 401, message: "incorrect email or password", field: null });
+  });
+}
