@@ -1,0 +1,26 @@
+meta {
+  name: 06 Register username is a number 400
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": 5,
+    "email": "number@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("400: username must be a string", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "username must be a string", field: "username" });
+  });
+}
