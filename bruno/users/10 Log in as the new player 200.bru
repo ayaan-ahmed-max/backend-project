@@ -1,0 +1,32 @@
+meta {
+  name: 10 Log in as the new player 200
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{newUsername}}@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+script:post-response {
+  bru.setVar("newToken", res.body.access_token); // saved for requests that need a logged-in user
+  bru.setVar("newUserId", res.body.user_id);
+}
+
+tests {
+  test("200 and a token", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.access_token).to.be.a("string");
+    expect(res.body.token_type).to.equal("Bearer");
+    expect(res.body.expires_in).to.equal(3600);
+  });
+}
