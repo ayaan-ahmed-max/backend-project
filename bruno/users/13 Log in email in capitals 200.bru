@@ -1,0 +1,31 @@
+meta {
+  name: 13 Log in email in capitals 200
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{upperEmail}}",
+    "password": "correct-horse-42"
+  }
+}
+
+script:pre-request {
+  // the same email as 01, but in capitals
+  const email = bru.getVar("newUsername") + "@example.test";
+  bru.setVar("upperEmail", email.toUpperCase());
+}
+
+tests {
+  test("200: email is not case sensitive", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.user_id).to.equal(bru.getVar("newUserId")); // same account as request 10
+  });
+}
