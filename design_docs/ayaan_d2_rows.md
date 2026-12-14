@@ -10,6 +10,25 @@
 
 ---
 
+## Build status (14 Dec, after the CP4 freeze)
+
+The rows below are the D2 design and are kept as submitted, so D3 can compare design with implementation. Every difference is recorded in the design change log (section 11 of `CMP5387_Group_Plan.md`).
+
+| Route | Method | Priority | Status | Tests |
+|---|---|---|---|---|
+| /auth/register | POST | Must | Built as designed, plus: username trimmed, email lowercased, wrong value types give 400 `<field> must be a string` | Bruno `users` 01 to 09; pytest `app/users/tests/test_users_routes.py` |
+| /auth/login | POST | Must | Built as designed, plus: email lowercased, wrong value types give 400 | Bruno `users` 10 to 13; pytest |
+| /users/{id} | GET | Should | Dropped at the CP4 freeze | None |
+| /users/{id} | PATCH | Should | Dropped at the CP4 freeze | None |
+| /users/{id}/favourites/{game_id} | PUT | Could | Dropped; the favourite_games table was not created | None |
+| /users/{id}/favourites/{game_id} | DELETE | Could | Dropped | None |
+
+**Shared code (built):** `ApiError` and the shared error handlers in `app/errors.py` (Flask's own 405, 415 and 500 also use the shared format, with 415 turned into 400); `login_required`, `maintainer_required` and `check_owner` in `app/auth.py`. `login_required` gives three 401 messages: `authentication required`, `token has expired` and `invalid token`.
+
+**Seed data:** the placeholder users in the examples now match `seed.py`: user 7 is `pixelknight` (`pixel@example.com`) and user 2 is `mira_plays` (`mira@example.com`).
+
+---
+
 ## 1. Endpoint inventory rows
 
 | FR | Priority | Route | Method | Description | Users | Happy input | Happy output (status and body) | Sad inputs | Sad outputs (status and body) |
