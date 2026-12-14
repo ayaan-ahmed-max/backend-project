@@ -36,7 +36,7 @@ def validate_game_fields(data):
         title = data["title"]
 
         if not isinstance(title, str):
-            raise ApiError(422, "title must be a string", "title")
+            raise ApiError(400, "title must be a string", "title")
 
         if not title.strip():
             raise ApiError(422, "title must not be blank", "title")
@@ -54,7 +54,7 @@ def validate_game_fields(data):
 
             if value is not None and not isinstance(value, str):
                 raise ApiError(
-                    422,
+                    400,
                     f"{field} must be a string or null",
                     field,
                 )

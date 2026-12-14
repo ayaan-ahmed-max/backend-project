@@ -2,7 +2,7 @@
 
 Owner: Haarisah
 Project: CMP5387 Online Videogames Database with Social Features
-Updated: 5 December 2026
+Updated: 14 December 2026
 
 ## Conventions
 
@@ -15,6 +15,8 @@ Updated: 5 December 2026
 - Validation order: 401, 403 (role), 400, 422, 404,
   403 (ownership where applicable), then 409.
 - Lists use items, page, size and total.
+- Incorrect types for game fields return 400 on the review branch; valid types that violate value rules return 422.
+- Non-string release_date values still return 422; this remains a separate error-contract inconsistency.
 
 ## 1. Endpoint inventory
 
@@ -87,6 +89,18 @@ Platform association testing:
 
 The local database was restored after testing.
 
+Final review testing (14 December 2026):
+- Game-field validation regression checks: 48/48 passed.
+- Dedicated maintenance pytest suite: 93/93 passed.
+- Repeat maintenance run: 93/93 passed in 4.94 seconds.
+- Full project pytest suite: 406/406 passed in 19.46 seconds.
+- Tests use an isolated seeded in-memory SQLite database.
+- Validation correction and permanent pytest additions
+  are verified on the review branch; merge pending.
+- Full group Bruno run reported by Ayaan: 267/267 requests
+  and 388/388 test blocks passed after folder ordering
+  was corrected.
+
 Outstanding integration and confirmation:
 - Public GET /platforms access is implemented but awaits
   final group confirmation.
@@ -94,6 +108,7 @@ Outstanding integration and confirmation:
   tested; final group confirmation of the response contract
   remains outstanding.
 - DELETE game protection is verified against existing forum
-  dependencies. Full runtime integration with outstanding
-  collection, review and other player-content models remains
-  to be checked once merged.
+  dependencies. The full merged-model project pytest suite
+  passed 406/406 tests on the review branch.
+  Separate deletion tests isolating collection and review
+  dependencies have not been completed.
