@@ -35,7 +35,12 @@ const catalogue = (() => {
   async function fetchGame({ id, resolve, reject }) {
     active += 1;
     try {
-      resolve(await api.request(`/games/${id}`));
+      const game = await api.request(`/games/${id}`);
+      if (game.id !== id || typeof game.title !== "string" || !game.title.trim()
+        || !Array.isArray(game.genres) || !Array.isArray(game.platforms)) {
+        throw new ApiError(200, "The game API returned invalid game details.");
+      }
+      resolve(game);
     } catch (error) {
       detailRequests.delete(id);
       if (error.status === 404) resolve(null);
@@ -60,9 +65,14 @@ const catalogue = (() => {
     return names.join(", ") || "Genre unavailable";
   }
 
-  function listGames(params, signal) {
+  async function listGames(params, signal) {
     const query = new URLSearchParams(params);
-    return api.requestPage(`/games?${query}`, { signal });
+    const result = await api.requestPage(`/games?${query}`, { signal });
+    if (result.page !== params.page || result.items.some(game =>
+      !Number.isSafeInteger(game?.id) || typeof game.title !== "string" || !game.title.trim())) {
+      throw new ApiError(200, "The game API returned an invalid catalogue.");
+    }
+    return result;
   }
 
   async function listOptions(path) {
@@ -70,6 +80,7 @@ const catalogue = (() => {
     let page = 1;
     while (true) {
       const result = await api.requestPage(`${path}?page=${page}&size=100`);
+      if (result.page !== page) throw new ApiError(200, "The game API returned an invalid page.");
       options.push(...result.items);
       if (!result.items.length || result.page * result.size >= result.total) return options;
       page = result.page + 1;

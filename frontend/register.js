@@ -5,6 +5,21 @@
   const fields = ["username", "email", "password"];
   const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/u;
 
+  function showAccount() {
+    const signedIn = Boolean(session.read());
+    form.hidden = signedIn;
+    document.getElementById("register-sign-in").hidden = signedIn;
+    document.getElementById("register-signed-in").hidden = !signedIn;
+  }
+
+  showAccount();
+  window.addEventListener("pageshow", showAccount);
+  document.getElementById("register-sign-out").addEventListener("click", () => {
+    session.clear();
+    showAccount();
+    form.elements.namedItem("username").focus();
+  });
+
   function fieldError(field, message) {
     const input = form.elements.namedItem(field);
     if (message) input.setAttribute("aria-invalid", "true");

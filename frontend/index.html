@@ -8,11 +8,13 @@
   <script defer src="api.js"></script>
   <script defer src="session.js"></script>
   <script defer src="catalogue.js"></script>
+  <script defer src="reviews.js"></script>
   <script defer src="browse.js"></script>
 </head>
 <body>
   <main class="page">
     <nav class="page-nav" aria-label="Main navigation">
+      <a class="brand" href="index.html">Game Shelf</a>
       <a id="browse-sign-in" href="login.html" data-guest>Sign in</a>
       <a href="register.html" data-guest>Register</a>
       <a href="collection.html" data-member hidden>My Collection</a>
@@ -21,11 +23,11 @@
     <section id="browse" aria-labelledby="browse-title">
       <h1 id="browse-title" tabindex="-1">Browse games</h1>
       <p id="catalogue-mode" class="status" role="status"></p>
-      <a id="browse-live-test" class="action" href="index.html?testGameId=3" hidden>Open a live test game</a>
+      <a id="full-catalogue" class="action" href="index.html" hidden>Browse all games</a>
       <form id="browse-filters" class="filters" hidden>
         <label>
           Title
-          <input name="title" type="search">
+          <input name="title" type="search" placeholder="Search by title">
         </label>
         <label>
           Genre
@@ -35,9 +37,11 @@
           Platform
           <select name="platform" disabled><option value="">All platforms</option></select>
         </label>
-        <button class="action" type="submit">Search</button>
+        <button class="action primary-action" type="submit">Search</button>
+        <button class="action" type="reset">Clear filters</button>
       </form>
       <p id="browse-filter-status" class="status" role="status"></p>
+      <button id="filter-retry" class="action" type="button" hidden>Retry filters</button>
       <p id="browse-status" class="status" role="status"></p>
       <button id="browse-retry" class="action" type="button" hidden>Try again</button>
       <ul id="game-shelf" class="shelf" aria-label="Games" hidden></ul>
@@ -95,8 +99,50 @@
             <button class="action primary-action" type="submit">Save to My Collection</button>
           </form>
           <p id="save-status" class="status" role="status"></p>
+          <button id="save-retry" class="action" type="button" hidden>Check saved status</button>
         </div>
       </div>
+
+      <section id="reviews" class="reviews" aria-labelledby="reviews-title" hidden>
+        <div class="review-heading">
+          <h2 id="reviews-title" tabindex="-1">Reviews</h2>
+          <p id="game-rating"></p>
+        </div>
+        <p id="reviews-status" class="status" role="status"></p>
+        <button id="reviews-retry" class="action" type="button" hidden>Retry reviews</button>
+        <div class="review-layout">
+          <div>
+            <ul id="review-list" aria-label="Player reviews"></ul>
+            <nav id="review-pages" class="pagination" aria-label="Review pages" hidden>
+              <button id="review-previous" class="action" type="button">Previous</button>
+              <span id="review-page"></span>
+              <button id="review-next" class="action" type="button">Next</button>
+            </nav>
+          </div>
+          <div>
+            <a id="review-sign-in" class="action" href="login.html" hidden>Sign in to review</a>
+            <form id="review-form" method="post" hidden>
+              <h3>Your review</h3>
+              <label for="review-rating">Rating out of 10</label>
+              <select id="review-rating" name="rating" required>
+                <option value="" disabled selected>Choose a rating</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7</option><option>8</option>
+                <option>9</option><option>10</option>
+              </select>
+              <label for="review-body">Review text (optional)</label>
+              <textarea id="review-body" name="body" rows="4" aria-describedby="review-hint"></textarea>
+              <p id="review-hint" class="field-hint">Up to 2,000 characters</p>
+              <div class="page-actions">
+                <button id="review-save" class="action primary-action" type="submit">Post review</button>
+                <button id="review-delete" class="action" type="button" hidden>Delete review</button>
+              </div>
+            </form>
+            <p id="review-feedback" class="status" role="status"></p>
+            <button id="review-owner-retry" class="action" type="button" hidden>Retry your review</button>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -109,6 +155,16 @@
         </span>
         <span class="card-genre"></span>
       </button>
+    </li>
+  </template>
+  <template id="review-template">
+    <li>
+      <div class="review-heading">
+        <strong class="review-author"></strong>
+        <span class="review-score"></span>
+        <time></time>
+      </div>
+      <p></p>
     </li>
   </template>
 </body>

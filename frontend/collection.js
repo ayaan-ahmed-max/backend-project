@@ -9,6 +9,7 @@
   const filter = document.getElementById("collection-filter");
   const shelf = document.getElementById("collection-shelf");
   const status = document.getElementById("collection-status");
+  const browse = document.getElementById("collection-browse");
   const feedback = document.getElementById("collection-feedback");
   const retry = document.getElementById("collection-retry");
   const pagination = document.getElementById("collection-pages");
@@ -78,6 +79,7 @@
     const current = new AbortController();
     request = current;
     status.textContent = "Loading your collection…";
+    browse.hidden = true;
     shelf.hidden = true;
     pagination.hidden = true;
     retry.hidden = true;
@@ -100,6 +102,7 @@
       status.textContent = result.items.length ? "" : filter.value
         ? "No games match this status."
         : "Your collection is empty.";
+      browse.hidden = Boolean(filter.value || result.items.length);
       pagination.hidden = lastPage === 1;
       pageLabel.textContent = `Page ${page} of ${lastPage}`;
       previous.disabled = page <= 1;
@@ -121,11 +124,9 @@
     feedback.textContent = method === "DELETE" ? `Removing ${title}…` : `Saving ${title}…`;
 
     try {
-      const result = await api.request(`${endpoint}/${id}`, {
-        method,
-        token: account.token,
-        body: method === "PUT" ? { status: value } : undefined
-      });
+      const result = method === "PUT"
+        ? await api.saveCollectionEntry(account, id, value)
+        : await api.request(`${endpoint}/${id}`, { method, token: account.token });
       if (!checkSession()) return;
       feedback.textContent = method === "DELETE"
         ? `Removed ${title}.`
@@ -139,7 +140,7 @@
       }
       if (!checkSession()) return;
       feedback.textContent = error.message;
-      if (error.status === 0 || error.status >= 500 || error.status === 200 || error.status === 201) {
+      if (error.status === 404 || api.writeUnconfirmed(error)) {
         await loadCollection();
       } else {
         const currentRow = row();
@@ -162,10 +163,12 @@
   });
   previous.addEventListener("click", () => {
     page -= 1;
+    heading.focus();
     loadCollection();
   });
   next.addEventListener("click", () => {
     page += 1;
+    heading.focus();
     loadCollection();
   });
   retry.addEventListener("click", () => {
