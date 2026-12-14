@@ -1,7 +1,8 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, redirect, send_from_directory
 
 from app.errors import register_error_handlers
 from app.extensions import db
@@ -16,6 +17,9 @@ SLICES = [
     "social",       # Husray
     "forums",       # Victor
 ]
+
+# Lee's browser client (HTML, CSS and JavaScript), served by Flask so it needs no setup of its own
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
 def create_app(test_config=None):
@@ -48,4 +52,23 @@ def create_app(test_config=None):
         routes = import_module(f"app.{name}.routes")
         app.register_blueprint(routes.bp)
 
+    register_frontend(app)
+
     return app
+
+
+def register_frontend(app):
+    """Serve the browser client at /ui/, from the same address as the API.
+
+    Same address means the browser needs no CORS, and `python run.py` is the only step.
+    """
+
+    @app.get("/")
+    def home():
+        return redirect("/ui/")  # opening http://127.0.0.1:5000 goes straight to the site
+
+    @app.get("/ui/")  # /ui without the slash is redirected here by Flask
+    @app.get("/ui/<path:filename>")
+    def frontend(filename="index.html"):
+        # send_from_directory refuses paths that leave the folder, and gives our JSON 404 for a missing file
+        return send_from_directory(FRONTEND_DIR, filename)
