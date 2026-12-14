@@ -8,13 +8,14 @@
   function showSession() {
     const account = session.read();
     form.hidden = Boolean(account);
+    document.getElementById("login-register").hidden = Boolean(account);
     signedIn.hidden = !account;
     if (account) notice.textContent = "You are signed in.";
     else if (notice.textContent === "You are signed in.") notice.textContent = "";
   }
 
   if (params.get("registered") === "1") notice.textContent = "Account created. Sign in to continue.";
-  if (params.get("required") === "1") notice.textContent = "Sign in to open My Collection.";
+  if (params.get("required") === "1") notice.textContent = "Sign in to continue.";
   showSession();
   window.addEventListener("pageshow", showSession);
 

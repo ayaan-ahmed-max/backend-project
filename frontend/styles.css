@@ -26,6 +26,10 @@ body {
   color: var(--text);
 }
 
+a {
+  color: var(--focus);
+}
+
 button {
   color: inherit;
   font: inherit;
@@ -36,15 +40,16 @@ button:focus-visible,
 h1:focus-visible,
 a:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 
 .page {
-  max-width: 64rem;
+  max-width: 72rem;
   margin-inline: auto;
-  padding: clamp(1.5rem, 6vw, 4.5rem) clamp(1rem, 5vw, 3rem);
+  padding: 0 clamp(1rem, 5vw, 3rem) 3rem;
 }
 
 h1,
@@ -72,10 +77,9 @@ h1 {
 
 .shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   align-items: stretch;
   gap: clamp(0.75rem, 3vw, 1.5rem);
-  max-width: 46rem;
   margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
   padding: 0 0 0.625rem;
   border-bottom: 4px solid var(--border);
@@ -84,7 +88,6 @@ h1 {
 
 .shelf li {
   min-width: 0;
-  max-width: 14rem;
 }
 
 .game-card {
@@ -123,6 +126,7 @@ button.game-card:focus-visible {
 }
 
 .game-card .case-cover {
+  width: 100%;
   aspect-ratio: var(--case-aspect);
 }
 
@@ -207,8 +211,10 @@ a.action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: clamp(1.5rem, 5vw, 3rem);
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 .page-actions {
@@ -219,7 +225,29 @@ a.action {
 
 .page-nav a {
   color: var(--text);
-  text-underline-offset: 0.25em;
+  text-decoration: none;
+  padding-block: 0.65rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-right: auto;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.brand::before {
+  content: "";
+  width: 0.32rem;
+  height: 1.2rem;
+  border-radius: 0.1rem;
+  margin: 0 0.65rem 0 0.1rem;
+  background: var(--focus);
+  box-shadow: 0.43rem 0 var(--plum), 0.86rem 0 #ed73be;
+  transform: skew(-10deg);
 }
 
 .page-nav a:hover {
@@ -228,11 +256,12 @@ a.action {
 
 .auth-panel {
   width: min(100%, 29rem);
-  margin-inline: auto;
+  margin: clamp(2rem, 8vh, 6rem) auto 0;
   padding: clamp(1.25rem, 5vw, 2.5rem);
   border: 1px solid var(--border);
   border-radius: 0.875rem;
   background: var(--surface);
+  box-shadow: inset 0 3px var(--plum), 0 1rem 2.5rem #11122144;
 }
 
 .auth-form {
@@ -250,6 +279,8 @@ a.action {
 .auth-form input,
 .filters input,
 .filters select,
+#review-form select,
+#review-form textarea,
 .collection-actions select {
   width: 100%;
   min-height: 44px;
@@ -259,6 +290,7 @@ a.action {
   background: var(--background);
   color: var(--text);
   font: inherit;
+  min-width: 0;
 }
 
 .auth-form input[aria-invalid="true"] {
@@ -296,6 +328,7 @@ a.action {
 
 .primary-action:hover {
   border-color: var(--focus);
+  box-shadow: 0 0 1rem var(--glow);
 }
 
 .filters {
@@ -306,25 +339,47 @@ a.action {
   margin-top: 1.25rem;
 }
 
+#browse-filters label {
+  flex: 1 1 10rem;
+}
+
+#browse-filters label:first-child {
+  flex: 2 1 14rem;
+}
+
 .filters label,
 .collection-actions label {
   display: grid;
   gap: 0.35rem;
   color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .filters select {
-  min-width: 8rem;
+  min-width: min(8rem, 100%);
+  max-width: 100%;
+}
+
+.collection-item {
+  display: flex;
+  flex-direction: column;
 }
 
 .collection-card {
   height: auto;
+  flex: 1;
 }
 
 .collection-actions {
   display: grid;
   gap: 0.6rem;
   margin-top: 0.65rem;
+}
+
+.collection-actions button {
+  flex: 1;
+  padding-inline: 0.45rem;
 }
 
 .pagination {
@@ -446,18 +501,127 @@ a.action {
   line-height: 1.55;
 }
 
+.reviews {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.reviews h2, .reviews h3, #review-list {
+  margin: 0;
+}
+
+#game-rating, .review-score {
+  color: var(--focus);
+  font-weight: 650;
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 5vw, 3.5rem);
+  margin-top: 1rem;
+}
+
+#review-list {
+  padding: 0;
+  list-style: none;
+}
+
+#review-list li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+#review-list time {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-left: auto;
+}
+
+#review-list p {
+  margin-top: 0.65rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+#review-form {
+  background: var(--surface);
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+#review-form label {
+  display: block;
+  margin: 1rem 0 0.35rem;
+}
+
+#review-form .page-actions {
+  margin-top: 1rem;
+}
+
+#review-form textarea {
+  display: block;
+  resize: vertical;
+}
+
 @keyframes open-case {
   from { transform: rotateY(178deg); }
   to { transform: rotateY(0deg); }
 }
 
 @media (max-width: 38rem) {
-  .detail-layout {
+  #browse-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #browse-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  #browse-filters select {
+    min-width: 0;
+    padding-inline: 0.3rem;
+  }
+
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .collection-actions .page-actions {
+    gap: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .collection-actions button {
+    padding-inline: 0.25rem;
+  }
+
+  .collection-actions select {
+    padding-inline: 0.3rem;
+  }
+
+  .detail-layout, .review-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .open-case {
     width: min(100%, 22rem);
+  }
+}
+
+@media (max-width: 27rem) {
+  .brand {
+    flex-basis: 100%;
   }
 }
 
