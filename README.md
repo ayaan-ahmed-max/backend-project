@@ -1,6 +1,6 @@
 # backend-project
 
-Online Videogames Database with Social Features: a REST API built with Python, Flask, SQLAlchemy and SQLite (CMP5387 group project).
+Online Videogames Database with Social Features: a REST API built with Python, Flask, SQLAlchemy and SQLite, with a small browser client (CMP5387 group project).
 
 ## Setup
 
@@ -24,88 +24,97 @@ Needs Python 3.13 or newer. Run these from the project folder.
    ```
    python seed.py
    ```
-5. Start the API on http://127.0.0.1:5000:
+5. Start the API and the website on http://127.0.0.1:5000:
    ```
    python run.py
    ```
 
+## Test accounts
+
+`seed.py` creates these accounts. Every one uses the password `correct-horse-42`.
+
+| id | Username | Email | Role |
+|---|---|---|---|
+| 1 | mod_alex | alex@example.com | maintainer |
+| 2 | mira_plays | mira@example.com | player |
+| 3 | sam_speedruns | sam@example.com | player |
+| 4 | jo_builds | jo@example.com | player |
+| 5 | kai_coop | kai@example.com | player |
+| 6 | rin_reads | rin@example.com | player |
+| 7 | pixelknight | pixel@example.com | player |
+
+Game 3 is Hades (two reviews, several platforms). Game 20 has no reviews.
+
+## Using the website
+
+With `python run.py` running, open http://127.0.0.1:5000 in a browser. It redirects to the site at `/ui/`.
+
+| Page | Address |
+|---|---|
+| Browse games, game details, ratings and reviews | http://127.0.0.1:5000/ui/ |
+| Register | http://127.0.0.1:5000/ui/register.html |
+| Sign in | http://127.0.0.1:5000/ui/login.html |
+| My Collection (signed in) | http://127.0.0.1:5000/ui/collection.html |
+
+Flask serves the `frontend/` folder from the same address as the API, so there is no build step and no CORS setup. Browsing works without signing in; saving games to a collection and writing reviews need an account. `frontend/SERVER_SETUP.md` has a step-by-step walkthrough of the pages.
+
 ## Testing with Bruno
 
-Open the `bruno/` folder in Bruno as a collection and select the `local` environment. `baseUrl` is the API address. `token` holds the login token, and every request sends it as a bearer token.
+Open the `bruno/` folder in Bruno as a collection and select the `local` environment. `baseUrl` is the API address. Each folder logs in with its own requests and saves the token for the requests after it, so run a folder from the top.
+
+To run the whole collection in one go, start from a freshly seeded database. The maintenance folder runs last because it edits and deletes seed records (it renames game 3 and deletes game 20) that the other folders rely on.
+
+```
+python seed.py
+python run.py
+```
+
+Then, in a second terminal, either right-click the collection in Bruno and choose **Run**, or use the Bruno CLI:
+
+```
+npm install -g @usebruno/cli
+cd bruno
+bru run --env local
+```
+
+## Running the automated tests
+
+The pytest suite uses its own in-memory database, so it never touches `instance/games.db` and does not need the server running:
+
+```
+python -m pytest
+```
+
+The browser client's API handling has its own tests (needs Node.js 20 or later):
+
+```
+node --test frontend/tests/client.test.mjs
+```
 
 ## Project structure
 
 ```
 app/
-  __init__.py     create_app(): config, database, error handlers, registers every slice
+  __init__.py     create_app(): config, database, error handlers, registers every slice, serves frontend/ at /ui/
   extensions.py   the shared db object; switches on SQLite foreign keys
   errors.py       ApiError, shared error format and handlers (Ayaan)
   auth.py         tokens, login_required, maintainer_required, check_owner (Ayaan)
   users/          Ayaan       catalogue/   Lakhan      maintenance/  Haarisah
-  collection/     Lee         reviews/     Zeeshan     social/       Husray
+  collection/     Lee         reviews/     Victor      social/       Hussain
   forums/         Victor
-                  each slice folder has models.py and routes.py (blueprint bp)
+                  each slice folder has models.py, routes.py (blueprint bp) and tests/
+frontend/         the browser client: HTML, CSS and JavaScript (Lee)
 bruno/            one folder per slice, plus environments/local.bru
-design_docs/      D2 design documents and the full group plan
+design_docs/      D2 design documents, the group plan and the design change log
+conftest.py       shared pytest fixtures: the app with the seed data in memory
 seed.py           rebuilds the tables and loads the seed data
-run.py            starts the API
+run.py            starts the API and the website
 ```
 
 All errors use the shared format `{"error": {"code": 422, "message": "...", "field": "..."}}`. Raise `ApiError(code, message, field)` from `app.errors` in a route.
 
----
+## Design documents
 
-# CMP5387 Group Plan: Online Videogames Database with Social Features
-
-**Assumptions (check on Moodle):**
-- Teaching week 1 began Mon 21 Sept 2026, with no reading week. That puts week 9 in the week of 16 Nov.
-- The D2 progress meeting is assumed to be in the Tuesday lab of week 9 (Tue 17 Nov). The document upload is due at 15:00; confirm the exact day on Moodle.
-- D3 is due at 15:00 in the first week of the January assessment period (week of 4 Jan 2027). Confirm the exact date.
-- Everyone must attend the progress meeting. If the group misses it, every D2 aspect is capped at 2/5.
-
----
-
-## 1. Team
-
-Every name and student ID must appear in the D2 document and the D3 video. Without them, the submission gets no marks.
-
-| # | Task | Name | Student ID | D2 signed off |
-|---|---|---|---|---|
-| 1 | Users, auth and profiles | Ayaan Ahmed | 25178079 | |
-| 2 | Catalogue browse | Lakhan | 25138316 | |
-| 3 | Catalogue maintenance | Haarisah | 25132920 | |
-| 4 | Personal collections | Lee | | |
-| 5 | Reviews and ratings | Zeeshan | 25129761 | |
-| 6 | Friends, following and activity | Hussain | 25184802 | |
-| 7 | Forums, user content and integration | Victor | 25176535 | |
-
-All seven tasks are committed scope. Each one is a vertical slice: the owner designs and builds its tables, endpoints and Bruno tests. That lets every member state their contribution to the database, the web service and testing, which the D3 intro requires.
-
----
-
-## 2. Decisions to lock at CP0 (Tue 3 Nov lab)
-
-| Decision | Options | Recommendation | Agreed |
-|---|---|---|---|
-| Stack | Python version; Flask or FastAPI; DBMS | Use the framework and DBMS taught in the labs. Pin the Python version in the README. | |
-| Collection status | Single enum (owned / played / wanted) or separate flags | Single enum. It matches the stakeholder wording ("change the status"), and changing status updates the one row. | |
-| Rating scale | 1 to 5, or 1 to 10 integers | 1 to 10 integers, enforced at the API (422) and with a CHECK in the DB | |
-| Friend model | Mutual friends only, follows only, or both | Both: mutual friend requests plus one-way follows (the topic asks for both) | |
-| Auth | Session or token; hashing library | Token auth; passwords hashed with Werkzeug's scrypt (`generate_password_hash`), never stored in plain text | |
-| Pagination | Page size | Default 20, maximum 100 | |
-| Unknown filter value (e.g. a genre that doesn't exist) | 200 with an empty list, or 400 | 200 with an empty list for filters; 404 for an unknown id in the path | |
-| Delete policy for games | CASCADE, RESTRICT or soft delete | ON DELETE RESTRICT. Maintainers correct entries with PATCH. | |
-
----
-
-## 3. Stakeholders (draft for the D2 table)
-
-| Stakeholder | Kind | Why they are interested | Key needs |
-|---|---|---|---|
-| Player | Primary user | Discover games and check platform availability | Browse and filter by title, genre and platform |
-| Collector | Primary user | Track the games they own, have played or want | One record per game; status updates rather than duplicates |
-| Reviewer | Primary user | Share opinions and see community ratings | Rate on an agreed scale; edit their own review only |
-| Social user | Primary user | Connect with other gamers | Friends, follows, an activity feed, forums |
-| Catalogue Maintainer | Privileged user | Keep catalogue data accurate | Correct game details and platforms without losing player data |
-| Gaming community (client) | Organisation | Wants a trustworthy, community-driven platform | Data integrity; players can't damage other players' data |
-| Development and maintenance team | Implicit | Has to run, test and extend the system | Reproducible setup, documented API, consistent error
+- `design_docs/CMP5387_design_doc_formatted.pdf`: the D2 design (requirements, ERDs, endpoint inventory)
+- `design_docs/endpoint_inventory.md`: every endpoint with its happy and sad paths
+- `design_docs/CMP5387_Group_Plan.md`: the full plan; section 11 is the design change log, which records where the build differs from the D2 design and why
