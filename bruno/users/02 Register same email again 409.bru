@@ -1,0 +1,26 @@
+meta {
+  name: 02 Register same email again 409
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "someone_else",
+    "email": "{{newUsername}}@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("409: email already registered", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.eql({ code: 409, message: "email is already registered", field: "email" });
+  });
+}

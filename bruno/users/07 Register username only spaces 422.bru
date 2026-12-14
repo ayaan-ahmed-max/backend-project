@@ -1,0 +1,26 @@
+meta {
+  name: 07 Register username only spaces 422
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "   ",
+    "email": "spaces@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("422: blank username", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "username must be between 1 and 30 characters", field: "username" });
+  });
+}

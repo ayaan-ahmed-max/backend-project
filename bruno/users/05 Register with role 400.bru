@@ -1,0 +1,27 @@
+meta {
+  name: 05 Register with role 400
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "sneaky",
+    "email": "sneaky@example.test",
+    "password": "correct-horse-42",
+    "role": "maintainer"
+  }
+}
+
+tests {
+  test("400: role is not allowed", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "unknown field: role", field: "role" });
+  });
+}

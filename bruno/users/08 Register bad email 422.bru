@@ -1,0 +1,26 @@
+meta {
+  name: 08 Register bad email 422
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "bad_email",
+    "email": "not-an-email",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("422: email is not valid", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.eql({ code: 422, message: "email is not a valid email address", field: "email" });
+  });
+}

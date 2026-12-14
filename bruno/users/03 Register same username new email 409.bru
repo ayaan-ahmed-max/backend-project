@@ -1,0 +1,26 @@
+meta {
+  name: 03 Register same username new email 409
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{newUsername}}",
+    "email": "someone_else@example.test",
+    "password": "correct-horse-42"
+  }
+}
+
+tests {
+  test("409: username already taken", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.eql({ code: 409, message: "username is already taken", field: "username" });
+  });
+}
