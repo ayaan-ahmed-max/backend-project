@@ -17,6 +17,7 @@ from app.maintenance.models import GamePlatform, Platform
 from app.errors import ApiError, reject_unknown_fields, require_fields
 from app.extensions import db
 from app.paging import paginate_query
+from app.reviews.routes import get_rating
     
 bp = Blueprint("catalogue", __name__)  # registered in create_app() in app/__init__.py
 
@@ -60,7 +61,9 @@ def get_game(game_id):
         }
         for p, release_date in platforms
     ]
-    data["average_rating"] = None  # TODO: needs the reviews model
+    rating = get_rating(game_id)
+    data["average_rating"] = rating["average_rating"]
+    data["review_count"] = rating["review_count"]
 
     return data
 
