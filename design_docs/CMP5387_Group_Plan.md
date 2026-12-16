@@ -770,14 +770,14 @@ Haarisah owns this log. Everyone adds a row whenever their implementation differ
 | 14 Dec | FR10 (Should): follows and activity feed | One-way follows (follows table), PUT/DELETE /users/{id}/follow and GET /feed | Not built; follow routes and /feed return 404; no follows table. Friend requests, accept, decline, list friends and unfriend are built | Not finished by the CP4 freeze. Confirmed dropped by Hussain on 14 Dec with the CP4 results | FR10 is partly met: the social graph works but there is no feed. Evaluation row FR10 changes to 'partly met' | Ayaan (confirmed by Hussain) |
 | 14 Dec | E2 (Could): OpenAPI documentation | Browsable OpenAPI docs written from the endpoint inventory | Not built | Lowest-priority Could after E3; no time before the freeze | The README points to the endpoint inventory instead. Evaluation row NFR8 loses its 'docs match the endpoints' check | Ayaan |
 | 14 Dec | FR9: register | Username and email stored as sent | The username is trimmed and the email is lowercased before validation and storage. Login lowercases the email too | A username of only spaces was being accepted with 201, and PIXEL@example.com could register a second account next to pixel@example.com | Blank usernames now give 422 and emails are unique regardless of case (Bruno users 07 and 13, pytest). Lesson: test the edges of every rule, not just the obvious bad values | Ayaan |
-| 14 Dec | NFR4: error contract | 400 for missing or unknown fields; wrong value types not specified | A value of the wrong type (e.g. a username sent as a number) gives 400 '<field> must be a string', before any 422 rule checks | A wrong type means the request can't be read, which is the agreed meaning of 400; 422 is for a readable value that breaks a rule | Every slice should follow this. The maintenance game-field correction is tested on Haarisah's review branch (next row). Lesson: write the type rule into the shared contract, not just the register code | Ayaan |
-| 14 Dec | NFR4: error contract (maintenance) | Wrong type gives 400 (agreed contract) | POST and PATCH game fields originally returned 422 for incorrect types. A two-line correction on the review branch now returns 400 for incorrect types in title, description, developer and publisher | Flagged during PR 24 review. Correction verified by 48 regression checks, 93 maintenance pytest tests and the 406-test project suite | Game-field inconsistency corrected locally; merge pending. Non-string release_date values still return 422 and remain a separate contract inconsistency. Lesson: distinguish incorrect types from invalid values consistently across endpoints | Ayaan / Haarisah |
+| 14 Dec | NFR4: error contract | 400 for missing or unknown fields; wrong value types not specified | A value of the wrong type (e.g. a username sent as a number) gives 400 '<field> must be a string', before any 422 rule checks | A wrong type means the request can't be read, which is the agreed meaning of 400; 422 is for a readable value that breaks a rule | Every slice should follow this. The maintenance game-field correction was merged on 14 Dec (PR 40, next row). Lesson: write the type rule into the shared contract, not just the register code | Ayaan |
+| 14 Dec | NFR4: error contract (maintenance) | Wrong type gives 400 (agreed contract) | POST and PATCH game fields originally returned 422 for incorrect types. A two-line correction (PR 40, merged 14 Dec) returns 400 for incorrect types in title, description, developer and publisher | Flagged during PR 24 review. Correction verified by 48 regression checks, 93 maintenance pytest tests and the 406-test project suite | Game-field inconsistency corrected and merged. Non-string release_date values still return 422 and remain a separate contract inconsistency. Lesson: distinguish incorrect types from invalid values consistently across endpoints | Ayaan / Haarisah |
 | 14 Dec | NFR1: authentication | One 401 message: 'authentication required' | Three 401 messages: 'authentication required' (no or malformed header), 'token has expired', 'invalid token' (edited, wrong key, or the user no longer exists) | A client can tell 'log in again' apart from 'something is wrong with this token' | Covered by pytest (seven token cases). The messages do not reveal anything an attacker could use | Ayaan |
 | 14 Dec | NFR4: error contract (framework errors) | Only our own errors (400 to 409) specified | Flask's own errors use the shared format too: 405 for a wrong method, 500 'internal server error', and a missing or non-JSON body (Flask's 415) is turned into 400 'request body must be valid JSON' | Every response a client can receive should have the same shape, not just the ones our routes raise | A client only ever needs one error parser (pytest checks the 400) | Ayaan |
 | 14 Dec | E3: browser client | Separate client that needs CORS switched on in the API | Lee's client in frontend/ is served by Flask at /ui/, on the same address as the API, so CORS is not needed; / redirects to /ui/ | Same address means one command (python run.py) runs everything, and no cross-origin settings to get wrong. The first version needed a PowerShell script with a hard-coded local path, which would not run on the marker's machine | Covered by pytest (every page loads, files outside the folder are refused) and a browser check. Lesson: decide how a client is served before building it | Ayaan |
-| 14 Dec | E1: pytest | pytest for each slice's key happy and sad paths | Existing group tests supplemented by 93 dedicated maintenance tests on Haarisah's review branch. Users, auth and maintenance test additions do not introduce new application features | Task 1 was tested with Bruno and local scripts only; the scripts were never committed. Maintenance now uses the shared seeded in-memory fixtures | 270 passed at CP4; 313 passed before maintenance additions; 406 passed on the review branch on 14 Dec in 19.46 seconds. Maintenance tests passed twice (93/93 each run). Merge pending | Ayaan / Haarisah |
+| 14 Dec | E1: pytest | pytest for each slice's key happy and sad paths | Existing group tests supplemented by 93 dedicated maintenance tests (PR 40, merged 14 Dec). Users, auth and maintenance test additions do not introduce new application features | Task 1 was tested with Bruno and local scripts only; the scripts were never committed. Maintenance now uses the shared seeded in-memory fixtures | 270 passed at CP4; 313 passed before maintenance additions; 406 passed after PR 40 merged on 14 Dec. Maintenance tests passed twice (93/93 each run) | Ayaan / Haarisah |
 | 14 Dec | NFR8: full Bruno run | The whole collection passes in one run | At CP4 the default run failed 3 reviews tests (385/388): maintenance renames game 3 and deletes game 20 before reviews runs. Fixed by giving every folder a seq so maintenance runs last | Found by Hussain in the CP4 run (14 Dec). Each folder passed alone, so the order dependency only showed in a full run | After the fix: 267/267 requests and 388/388 tests on a fresh seed. Lesson: tests that change shared seed data should use their own records, or run last | Ayaan (found by Hussain) |
-| 14 Dec | FR2: game details | GET /games/{id} includes average_rating (8.5 in the D2 example) | average_rating is always null; the reviews slice's get_rating is not called from the game route | Not wired before the freeze. Lakhan asked to fix it as a bug fix on 13 Dec | Open. Update this row when the fix is merged. Until then, the rating is only available from GET /games/{id}/rating | Ayaan |
+| 15 Dec | FR2: game details | GET /games/{id} includes average_rating (8.5 in the D2 example) | average_rating and review_count, from the reviews slice's get_rating; null and 0 for a game with no reviews | Not wired before the freeze (average_rating was always null at CP4). Fixed by Lakhan as a bug fix (PR 41, merged 15 Dec); review_count was added because the rating means little without it | Met. Checked by hand: Hades shows 7.0 from 2 reviews, matching GET /games/3/rating; game 20 shows null and 0. No automated test covers the game page rating yet | Ayaan |
 | 14 Dec | FR1, FR7: platforms model | Primary key and unique platform name | VARCHAR(100), UNIQUE, NOT NULL, nonblank and maximum-length CHECK constraints | Explicit database validation implemented in models.py; original and updated database specifications compared | Prevents invalid platform names at database level. SQLite VARCHAR lengths require explicit enforcement | Haarisah |
 | 14 Dec | FR7, FR8: game-platform model | Composite primary key and platform-specific release date | Composite key retained; explicit CASCADE for game deletion, RESTRICT for platform deletion, nullable DATE and platform_id index | Foreign key behaviour and indexing made explicit during implementation | Preserves unique associations and referential integrity. Unknown release dates remain representable | Haarisah |
 | 14 Dec | FR7: catalogue history model | Maintainer, changed field, old/new values, timestamp and nullable game reference | Explicit foreign keys, SET NULL for deleted games, RESTRICT for maintainers, required field and timestamp, field length CHECK and automatic timestamp | Original database specification compared with implemented CatalogueChange model | History survives game deletion and records retain maintainer attribution | Haarisah |
@@ -829,7 +829,7 @@ Haarisah owns this log. Everyone adds a row whenever their implementation differ
 |---|---|---|---|
 | Introduction: each person gives their name, student ID and their contribution to DB, web service and testing; all names and IDs together on one slide | Compulsory | 2:00 | Ayaan |
 | The project topic and the requirements we identified | Required content | 0:45 | Lakhan |
-| Live demo (section 14) | 30% | 6:30 | Zeeshan; each owner narrates their own step |
+| Live demo (section 14) | 30% | 6:30 | Victor (took over Zeeshan's role); each owner narrates their own step |
 | Code explanation: each person traces one request through their slice (client → route → validation → database → response), ideally the same request they showed in the demo, using terms such as ORM, idempotent and foreign key; plus how the Bruno collection is organised | 10% | 4:30 | Everyone |
 | Design vs implementation, from the change log: what changed, why, the consequence and the lesson | 10% | 2:00 | Haarisah |
 | Evaluation: how we tested, the results table against the FRs and NFRs (by priority), failed tests, dropped items, limitations and improvements | 10% | 2:00 | Hussain |
@@ -843,35 +843,36 @@ Total: 18:15, which leaves a margin under the 20-minute limit.
 
 Before starting, open the database in DB Browser for SQLite next to Bruno, so every change can be shown landing in the database. Say which requirement each step proves. If a Should or Could item was dropped, skip that part of the step and cover it in the evaluation instead.
 
-1. Register and log in; edit your profile and add a favourite game (FR9). Show a 401 with no token, and a 403 when editing someone else's profile.
+1. Register and log in (FR9). Show a 401 with no token, and that registering with a `role` field gives 400, so nobody can make themselves a maintainer. (Profiles and favourites were dropped; see the change log.)
 2. Browse games by title, genre and platform, then open one game's details (FR1, FR2). Show in the database that its genres and platforms come from the link tables.
 3. Add a game to your collection as `wanted`, change it to `played`, then repeat the same request. Show there is still one record (FR3, FR4).
 4. Try to change another player's collection. Show the 403 and that their list is unchanged (FR8).
-5. Two players review the same game. Show both reviews and the average rating (FR5, FR6).
+5. Two players review the same game. Show both reviews and the average rating, which also appears on the game's details (FR2, FR5, FR6).
 6. Submit a rating of 11 (422), review an unknown game (404), and post a second review (409). Show the data is unchanged each time (FR5, FR8).
 7. Edit someone else's review (403), then edit your own (200) (FR5).
 8. As a maintainer, correct a description and a release date. Show the collections and reviews are intact, and the change history (FR7).
 9. As a player, attempt a maintainer edit (403). As a maintainer, try to delete a game that has reviews (409) (FR7, FR8).
-10. Send a friend request, accept it as the other player, follow someone, and view the feed (FR10).
+10. Send a friend request, accept it as the other player, list friends, then decline another request and unfriend (FR10). (Follows and the feed were dropped; see the change log.)
 11. Create a forum thread and a post; add a guide and a screenshot link. Show a 403 when editing someone else's post (FR11, FR12).
+12. Open the website at http://127.0.0.1:5000: browse and open a game, sign in, and save a game to My Collection (E3).
 
 ---
 
 ## 15. README, zip and pre-recording checks
 
 **The README (in the root of the zip) covers:**
-- [ ] Design mapping (which part of the design is in which code) and the finalised designs
-- [ ] The Python version
-- [ ] Dependencies, with a separate requirements.txt
-- [ ] Installing on a clean machine
-- [ ] Configuration, including how the secret key is set
-- [ ] Creating and seeding the database (`create_db.py`)
-- [ ] Starting the application
-- [ ] Running the Bruno collection, including the environment and token
-- [ ] Running the pytest tests
-- [ ] Test accounts from the seed data, with usernames and passwords (including the maintainer)
-- [ ] Opening the OpenAPI docs
-- [ ] Using the browser client, if E3 is built
+- [x] Design mapping (which part of the design is in which code) and the finalised designs
+- [x] The Python version
+- [x] Dependencies, with a separate requirements.txt
+- [x] Installing on a clean machine
+- [x] Configuration, including how the secret key is set
+- [x] Creating and seeding the database (`seed.py`)
+- [x] Starting the application
+- [x] Running the Bruno collection, including the environment and token
+- [x] Running the pytest tests
+- [x] Test accounts from the seed data, with usernames and passwords (including the maintainer)
+- ~~Opening the OpenAPI docs~~ (E2 dropped; see the change log)
+- [x] Using the browser client (E3, served at /ui/)
 
 **The zip contains:**
 - [ ] Backend source code
