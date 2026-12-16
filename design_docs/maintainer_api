@@ -15,7 +15,7 @@ Updated: 14 December 2026
 - Validation order: 401, 403 (role), 400, 422, 404,
   403 (ownership where applicable), then 409.
 - Lists use items, page, size and total.
-- Incorrect types for game fields return 400 on the review branch; valid types that violate value rules return 422.
+- Incorrect types for game fields return 400 (merged 14 Dec, PR 40); valid types that violate value rules return 422.
 - Non-string release_date values still return 422; this remains a separate error-contract inconsistency.
 
 ## 1. Endpoint inventory
@@ -96,7 +96,7 @@ Final review testing (14 December 2026):
 - Full project pytest suite: 406/406 passed in 19.46 seconds.
 - Tests use an isolated seeded in-memory SQLite database.
 - Validation correction and permanent pytest additions
-  are verified on the review branch; merge pending.
+  were merged into main on 14 Dec (PR 40).
 - Full group Bruno run reported by Ayaan: 267/267 requests
   and 388/388 test blocks passed after folder ordering
   was corrected.
@@ -109,6 +109,6 @@ Outstanding integration and confirmation:
   remains outstanding.
 - DELETE game protection is verified against existing forum
   dependencies. The full merged-model project pytest suite
-  passed 406/406 tests on the review branch.
+  passed 406/406 tests after the merge.
   Separate deletion tests isolating collection and review
   dependencies have not been completed.
