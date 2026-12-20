@@ -4,11 +4,50 @@ Online Videogames Database with Social Features: a REST API built with Python, F
 
 ## Setup
 
-Needs Python 3.13 or newer. Run these from the project folder.
+Needs Python 3.13 or newer. Node.js 20 or newer is optional: only the Bruno CLI and the browser client's tests use it.
+
+### Install Python for your system
+
+Check what you have first with `python3 --version`. On Linux and macOS the command is `python3`; once the virtual environment in step 1 is active, plain `python` works everywhere.
+
+**Debian / Ubuntu**
+```
+sudo apt update
+sudo apt install python3 python3-venv python3-pip
+sudo apt install nodejs npm         # optional
+```
+Debian 13 (trixie) and Ubuntu 25.04 or later ship Python 3.13 or newer. Debian 12 and Ubuntu 24.04 ship an older version (3.11 and 3.12); there, install 3.13 with [uv](https://docs.astral.sh/uv/) and use it for step 1 instead:
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv python install 3.13
+uv venv --seed --python 3.13 .venv  # replaces "python3 -m venv .venv" in step 1; --seed adds pip
+```
+
+**Arch Linux** (and Manjaro, EndeavourOS)
+```
+sudo pacman -Syu python python-pip
+sudo pacman -S nodejs npm           # optional
+```
+Arch's `python` package is always a current Python 3, and `venv` is included.
+
+**macOS**
+
+Install [Homebrew](https://brew.sh) if you don't have it, then:
+```
+brew install python@3.13
+brew install node                   # optional
+```
+Homebrew's Python is `python3.13`. If `python3 --version` still shows an older version, use `python3.13 -m venv .venv` in step 1. The installer from [python.org](https://www.python.org/downloads/) works too. Don't use the Python that comes with Xcode's command line tools: it's older than 3.13.
+
+On all three, `pip install` outside a virtual environment is blocked ("externally-managed-environment"). That's expected: step 1 creates the environment that the packages go into.
+
+### Run the project
+
+Run these from the project folder.
 
 1. Create and activate a virtual environment:
    ```
-   python -m venv .venv
+   python3 -m venv .venv            # Windows: python -m venv .venv
    source .venv/bin/activate        # Windows: .venv\Scripts\activate
    ```
 2. Install the exact package versions:
