@@ -1,0 +1,28 @@
+meta {
+  name: 23 Change own role 403
+  type: http
+  seq: 23
+}
+
+patch {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{newToken}}
+}
+
+body:json {
+  {
+    "role": "maintainer"
+  }
+}
+
+tests {
+  test("403: role is protected", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "role cannot be changed through the API", field: "role" });
+  });
+}
