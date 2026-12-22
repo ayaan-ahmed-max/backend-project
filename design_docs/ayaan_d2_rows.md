@@ -10,7 +10,7 @@
 
 ---
 
-## Build status (14 Dec, after the CP4 freeze)
+## Build status (22 Dec)
 
 The rows below are the D2 design and are kept as submitted, so D3 can compare design with implementation. Every difference is recorded in the design change log (section 11 of `CMP5387_Group_Plan.md`).
 
@@ -18,8 +18,8 @@ The rows below are the D2 design and are kept as submitted, so D3 can compare de
 |---|---|---|---|---|
 | /auth/register | POST | Must | Built as designed, plus: username trimmed, email lowercased, wrong value types give 400 `<field> must be a string` | Bruno `users` 01 to 09; pytest `app/users/tests/test_users_routes.py` |
 | /auth/login | POST | Must | Built as designed, plus: email lowercased, wrong value types give 400 | Bruno `users` 10 to 13; pytest |
-| /users/{id} | GET | Should | Dropped at the CP4 freeze | None |
-| /users/{id} | PATCH | Should | Dropped at the CP4 freeze | None |
+| /users/{id} | GET | Should | Built 22 Dec (reopened after CP4), without favourites | Bruno `users` 14 to 16; pytest `app/users/tests/test_profile_routes.py` |
+| /users/{id} | PATCH | Should | Built 22 Dec (reopened after CP4), without favourites | Bruno `users` 17 to 26; pytest `app/users/tests/test_profile_routes.py` |
 | /users/{id}/favourites/{game_id} | PUT | Could | Dropped; the favourite_games table was not created | None |
 | /users/{id}/favourites/{game_id} | DELETE | Could | Dropped | None |
 

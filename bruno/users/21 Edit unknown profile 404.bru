@@ -1,0 +1,28 @@
+meta {
+  name: 21 Edit unknown profile 404
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/users/99999
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{newToken}}
+}
+
+body:json {
+  {
+    "bio": "Hello"
+  }
+}
+
+tests {
+  test("404: no such user", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.eql({ code: 404, message: "user not found", field: "id" });
+  });
+}
