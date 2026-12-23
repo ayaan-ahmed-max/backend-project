@@ -572,3 +572,45 @@ def test_game_resource_errors(
     )
 
     assert_error(response, status, message, "id")
+
+
+# --------------------------------------------------
+# Release-date type validation regression
+# --------------------------------------------------
+
+@pytest.mark.parametrize(
+    "value",
+    [123, True, [], {}],
+    ids=["integer", "boolean", "array", "object"],
+)
+def test_wrong_release_date_types(client, login, value):
+    # Use an existing association to check that invalid input
+    # cannot overwrite a known release date.
+    link = db.session.get(GamePlatform, (3, 1))
+    assert link is not None
+
+    original_date = link.release_date
+    original_count = db.session.query(GamePlatform).count()
+    original_history_count = db.session.query(CatalogueChange).count()
+
+    response = client.put(
+        "/games/3/platforms/1",
+        headers=login(1),
+        json={"release_date": value},
+    )
+
+    assert_error(
+        response,
+        400,
+        "release_date must be a string or null",
+        "release_date",
+    )
+
+    # Reload database state rather than relying on cached objects.
+    db.session.expire_all()
+
+    stored_link = db.session.get(GamePlatform, (3, 1))
+    assert stored_link is not None
+    assert stored_link.release_date == original_date
+    assert db.session.query(GamePlatform).count() == original_count
+    assert db.session.query(CatalogueChange).count() == original_history_count
