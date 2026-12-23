@@ -1,0 +1,30 @@
+meta {
+  name: PUT platforms - incorrect release date type
+  type: http
+  seq: 64
+}
+
+put {
+  url: {{baseUrl}}/games/3/platforms/2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"release_date": 123}
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Correct response body", function() {
+    expect(res.getBody()).to.deep.equal({"error": {"code": 400, "message": "release_date must be a string or null", "field": "release_date"}});
+  });
+}
