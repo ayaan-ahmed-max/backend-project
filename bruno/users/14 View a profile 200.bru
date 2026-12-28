@@ -1,0 +1,21 @@
+meta {
+  name: 14 View a profile 200
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("200: public profile, no private fields", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.id).to.equal(bru.getVar("newUserId"));
+    expect(res.body.username).to.equal(bru.getVar("newUsername"));
+    expect(res.body.bio).to.equal(null); // a new account has no bio yet
+    expect(res.body).to.not.have.any.keys("email", "password_hash");
+  });
+}

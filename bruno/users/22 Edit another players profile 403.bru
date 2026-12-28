@@ -1,0 +1,28 @@
+meta {
+  name: 22 Edit another players profile 403
+  type: http
+  seq: 22
+}
+
+patch {
+  url: {{baseUrl}}/users/2
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{newToken}}
+}
+
+body:json {
+  {
+    "bio": "Edited by someone else"
+  }
+}
+
+tests {
+  test("403: not your profile", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.eql({ code: 403, message: "you can only edit your own profile", field: null });
+  });
+}

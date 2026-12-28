@@ -1,0 +1,28 @@
+meta {
+  name: 19 Edit profile email not accepted 400
+  type: http
+  seq: 19
+}
+
+patch {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{newToken}}
+}
+
+body:json {
+  {
+    "email": "new@example.com"
+  }
+}
+
+tests {
+  test("400: email can't be edited", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.eql({ code: 400, message: "unknown field: email", field: "email" });
+  });
+}

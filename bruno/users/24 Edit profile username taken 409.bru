@@ -1,0 +1,28 @@
+meta {
+  name: 24 Edit profile username taken 409
+  type: http
+  seq: 24
+}
+
+patch {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{newToken}}
+}
+
+body:json {
+  {
+    "username": "mira_plays"
+  }
+}
+
+tests {
+  test("409: username belongs to someone else", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.eql({ code: 409, message: "username is already taken", field: "username" });
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 26 Other profile unchanged 200
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/users/2
+  body: none
+  auth: none
+}
+
+tests {
+  test("the refused edit (22) did not touch user 2", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.username).to.equal("mira_plays");
+    expect(res.body.bio).to.equal("Roguelikes and cosy games"); // from seed.py
+  });
+}
