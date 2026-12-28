@@ -1,0 +1,20 @@
+meta {
+  name: 25 Profile unchanged after refused edits 200
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("the refused edits (18 to 24) changed nothing", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.username).to.equal(bru.getVar("newUsername") + "_v2");
+    expect(res.body.bio).to.equal("Mostly RPGs and roguelikes");
+    expect(res.body.role).to.equal("player");
+  });
+}

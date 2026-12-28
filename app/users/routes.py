@@ -9,12 +9,14 @@ from werkzeug.security import check_password_hash, generate_password_hash  # one
 from app.errors import ApiError, reject_unknown_fields, require_fields
 from app.extensions import db
 from app.users.models import User
-from app.auth import TOKEN_LIFETIME, create_token
+from app.auth import TOKEN_LIFETIME, check_owner, create_token, login_required
 
 bp = Blueprint("users", __name__)  # registered in create_app() in app/__init__.py
 
 REGISTER_FIELDS = ("username", "email", "password")  # a tuple keeps the order, so errors are predictable
 LOGIN_FIELDS = ("email", "password") # this checks the login
+PROFILE_FIELDS = ("username", "bio")  # the only two things a user can change about themselves
+MAX_SQLITE_INTEGER = 2**63 - 1  # SQLite crashes on a bigger id, so we treat it as "not found"
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")  # something@something.something, no spaces
 
 
@@ -88,3 +90,74 @@ def login():
         "expires_in": int(TOKEN_LIFETIME.total_seconds()),  # 3600
         "user_id": user.id,
     }
+
+
+def find_user(user_id):
+    """Turn the id from the URL into a User, or raise 400 (not a number) or 404 (nobody has it)."""
+    try:
+        user_id = int(user_id)  # the URL gives us text, e.g. "7"
+    except ValueError:  # e.g. /users/abc
+        raise ApiError(400, "id must be an integer", "id") from None
+
+    user = db.session.get(User, user_id) if abs(user_id) <= MAX_SQLITE_INTEGER else None  # look up by primary key
+    if user is None:
+        raise ApiError(404, "user not found", "id")
+    return user
+
+
+@bp.get("/users/<user_id>")  # no login_required: profiles are public
+def get_profile(user_id):
+    """Show a user's public profile. to_dict leaves out the email and password hash."""
+    return find_user(user_id).to_dict()
+
+
+@bp.patch("/users/<user_id>")
+@login_required  # 401 first, before we look at anything else
+def update_profile(user_id):
+    """Change your own username, bio or both. PATCH = only the fields you send are changed."""
+    data = request.get_json()
+
+    # 400: can we read it?
+    # role is let through here so it can get its own 403 below, instead of "unknown field"
+    reject_unknown_fields(data, PROFILE_FIELDS + ("role",))
+    if not data:  # {} is valid JSON but asks for nothing
+        raise ApiError(400, "username or bio is required")
+
+    if "username" in data and not isinstance(data["username"], str):
+        raise ApiError(400, "username must be a string", "username")
+    if "bio" in data and not isinstance(data["bio"], (str, type(None))):  # null is allowed: it clears the bio
+        raise ApiError(400, "bio must be a string or null", "bio")
+
+    # 422: does each value follow the rules?
+    changes = {}  # the cleaned values, saved only if every check below passes
+    if "username" in data:
+        changes["username"] = data["username"].strip()  # same clean up and rule as register
+        if not 1 <= len(changes["username"]) <= 30:
+            raise ApiError(422, "username must be between 1 and 30 characters", "username")
+    if "bio" in data:
+        changes["bio"] = (data["bio"] or "").strip() or None  # a blank bio is stored as NULL, like a new account
+        if changes["bio"] and len(changes["bio"]) > 500:
+            raise ApiError(422, "bio must be 500 characters or fewer", "bio")
+
+    # 404, then 403: does the profile exist, and is it yours?
+    user = find_user(user_id)
+    check_owner(user.id, "you can only edit your own profile")
+    if "role" in data:  # even the owner can't promote themselves to maintainer
+        raise ApiError(403, "role cannot be changed through the API", "role")
+
+    # 409: does someone ELSE have this username? (sending your own current name is fine)
+    if "username" in changes and db.session.scalar(
+        db.select(User).where(User.username == changes["username"], User.id != user.id)
+    ):
+        raise ApiError(409, "username is already taken", "username")
+
+    for name, value in changes.items():
+        setattr(user, name, value)  # same as user.bio = value, but the field name is in a variable
+
+    try:
+        db.session.commit()  # SQLAlchemy writes one UPDATE with only the changed columns
+    except IntegrityError:  # someone took the username between our check and our save
+        db.session.rollback()
+        raise ApiError(409, "username is already taken", "username")
+
+    return user.to_dict()  # 200, with the profile as it is now
